@@ -1,0 +1,2346 @@
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import {
+  BookOpen,
+  Flame,
+  Users,
+  Video,
+  PenTool,
+  Bell,
+  Wallet,
+  Sun,
+  Moon,
+  Search,
+  Heart,
+  Bookmark,
+  Repeat2,
+  MessageCircle,
+  Share2,
+  Lock,
+  Unlock,
+  Sparkles,
+  CheckCircle2,
+  Clock,
+  ChevronRight,
+  ChevronLeft,
+  Play,
+  Pause,
+  Volume2,
+  VolumeX,
+  Maximize2,
+  Minimize2,
+  SlidersHorizontal,
+  Send,
+  X,
+  Plus,
+  TrendingUp,
+  Award,
+  ShieldCheck,
+  ArrowUpRight,
+  ListTree,
+  Code2,
+  Quote,
+  Eye,
+  EyeOff,
+  Save,
+  Home,
+  Compass,
+  User,
+  CreditCard,
+  DollarSign,
+  History,
+  Check,
+  AlertCircle,
+  Smartphone,
+  Monitor,
+  SkipForward,
+  SkipBack
+} from 'lucide-react';
+
+/**
+ * ============================================================================
+ * FOLIO // STREAM — PRODUCTION-CRAFT MULTI-MODAL SOCIAL & PUBLISHING PLATFORM
+ * ============================================================================
+ * Architectural Highlights:
+ * - Seamless Editorial Light Mode (#FAF8F5 paper, #141413 ink, #E04F26 vermilion)
+ *   & Immersive Dark Mode (#0B0C0E obsidian, #F3F4F6 ink, #F59E0B amber).
+ * - Responsive 3-column desktop layout (Left Nav & Studio Action, Center Feed
+ *   & Multi-Modal Experiences, Right Discovery & Monetization/Ledger Panel) +
+ *   Mobile bottom navigation bar & full-screen video experience.
+ * - Longform Essay Reader & Editor: Live Markdown/rich block editor, automatic
+ *   reading time & TOC anchor extraction, code/quote styling, paywall preview
+ *   toggle, and debounced draft autosave status indicator.
+ * - Short-form Video Stream: Interactive simulation + HTML5/canvas-free smooth
+ *   media player with aspect ratio toggle (9:16 vertical / 16:9 cinema),
+ *   play/pause, mute/unmute, speed (0.75x - 2x), scrubbing, keyboard shortcuts,
+ *   full-screen toggle, and slide-over live comments drawer.
+ * - Micro-post composer, optimistic likes/bookmarks/reposts/follows, nested
+ *   comments, notifications drawer, and Creator Monetization & Ledger modal
+ *   (tiered subscriptions, paywall unlocking, instant tipping with ledger entry).
+ * ============================================================================
+ */
+
+// --- TYPES & INITIAL DATA ---
+
+const CREATORS = [
+  {
+    id: 'c-1',
+    name: 'Elena Rostova',
+    handle: '@elena.systems',
+    role: 'Distributed Systems Architect',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&h=160&fit=crop&q=80',
+    verified: true,
+    subscribers: '18.4K',
+    monthlyPrice: 9,
+    annualPrice: 84,
+    bio: 'Writing essays on consensus protocols, storage engines, and calm software craft.',
+    tierPerks: ['Full paywalled deep-dives', 'Architecture diagrams source', 'Monthly office hours Q&A']
+  },
+  {
+    id: 'c-2',
+    name: 'Kenji Takahashi',
+    handle: '@kenji.frames',
+    role: 'Visual Essayist & Cinematographer',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&h=160&fit=crop&q=80',
+    verified: true,
+    subscribers: '42.1K',
+    monthlyPrice: 7,
+    annualPrice: 65,
+    bio: 'Exploring Tokyo night architecture, anamorphic lenses, and visual pacing.',
+    tierPerks: ['Uncompressed LUTs & presets', '4K behind-the-scenes cuts', 'Subscriber field notes']
+  },
+  {
+    id: 'c-3',
+    name: 'Maya Lin-Kerr',
+    handle: '@mayalinker',
+    role: 'Product Economist & Essayist',
+    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=160&h=160&fit=crop&q=80',
+    verified: true,
+    subscribers: '12.9K',
+    monthlyPrice: 8,
+    annualPrice: 72,
+    bio: 'Marketplace liquidity, creator economies, and attention-resistant interfaces.',
+    tierPerks: ['Weekly economic teardowns', 'Spreadsheet models', 'Subscriber-only salon']
+  },
+  {
+    id: 'c-4',
+    name: 'Marcus Vance',
+    handle: '@mvance.field',
+    role: 'Industrial Designer',
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&h=160&fit=crop&q=80',
+    verified: false,
+    subscribers: '6.3K',
+    monthlyPrice: 5,
+    annualPrice: 48,
+    bio: 'Tactile hardware, acoustic instruments, and Swiss editorial grids.',
+    tierPerks: ['CAD & industrial sketches', 'Material notes', 'Early prototype logs']
+  }
+];
+
+const INITIAL_POSTS = [
+  {
+    id: 'p-101',
+    type: 'longform',
+    authorId: 'c-1',
+    title: 'Why Calm Distributed Systems Outlast Heroic Oncall Culture',
+    subtitle: 'Idempotency keys, bounded queues, and boring observability primitives that keep multi-region ledgers honest at 3 AM.',
+    coverImage: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&h=640&fit=crop&q=80',
+    publishedAt: '2h ago',
+    tags: ['distributed-systems', 'architecture', 'reliability'],
+    likes: 412,
+    bookmarks: 189,
+    reposts: 64,
+    isPaywalled: true,
+    unlockPrice: 4,
+    previewExcerpt:
+      'Every high-throughput financial and social ledger eventually confronts partial network partitions. Heroic retries without idempotency turn transient blips into duplicate charges and phantom state mutations.',
+    sections: [
+      {
+        id: 'sec-1',
+        heading: '1. The Illusion of Exactly-Once Delivery',
+        body: 'Across WAN links, acknowledgments can get lost even when state transitions succeed. Treating delivery semantics as at-least-once and enforcing deterministic idempotency keys at the storage boundary eliminates whole classes of subtle race conditions.'
+      },
+      {
+        id: 'sec-2',
+        heading: '2. Backpressure Before Cascading Collapse',
+        body: 'Unbounded queues mask overload until tail latency spikes across every downstream service. Explicit token buckets, queue age budgets, and fast shed policies protect core read/write paths when traffic surges tenfold.'
+      },
+      {
+        id: 'sec-3',
+        heading: '3. Immutable Ledger Entries & Reconciliation',
+        body: 'Mutable balance columns lie when bugs happen. Append-only double-entry ledger records paired with periodic invariant checks give engineers forensic clarity and trustworthy balance sheets.'
+      }
+    ],
+    codeSnippet: `export async function applyLedgerTransfer(
+  db: LedgerTx,
+  input: { idempotencyKey: string; fromAccount: string; toAccount: string; amountCents: number }
+) {
+  const existing = await db.findEntryByIdempotencyKey(input.idempotencyKey);
+  if (existing) return { status: 'IDEMPOTENT_REPLAY', entry: existing };
+
+  if (input.amountCents <= 0) throw new Error('INVALID_AMOUNT');
+  return db.insertBalancedPair(input);
+}`,
+    quote: '“Reliability is not the absence of failure; it is designing boundaries where failure stays local, observable, and cheap to recover.”',
+    comments: [
+      {
+        id: 'cm-1',
+        author: 'Maya Lin-Kerr',
+        handle: '@mayalinker',
+        time: '1h ago',
+        text: 'Idempotency keys at the payment webhook boundary saved our payout pipeline during a regional queue backlog.',
+        replies: [
+          {
+            id: 'cm-1a',
+            author: 'Elena Rostova',
+            handle: '@elena.systems',
+            time: '42m ago',
+            text: 'Exactly—especially when providers retry 502s after committing internally.'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'p-102',
+    type: 'video',
+    authorId: 'c-2',
+    title: 'Shinjuku Rain & Anamorphic Light Study (1.33x Desqueeze)',
+    subtitle: 'Handheld street framing, sodium vapor reflections, and pacing edits at 24fps.',
+    coverImage: 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?w=900&h=1200&fit=crop&q=80',
+    videoDurationSec: 48,
+    publishedAt: '4h ago',
+    tags: ['cinematography', 'tokyo', 'visual-essay'],
+    likes: 1280,
+    bookmarks: 534,
+    reposts: 142,
+    isPaywalled: false,
+    unlockPrice: 0,
+    chapters: [
+      { time: 0, label: 'Wet Asphalt Reflections' },
+      { time: 16, label: 'Station Stairwell Pacing' },
+      { time: 32, label: 'Neon & Shadow Contrast' }
+    ],
+    comments: [
+      {
+        id: 'cm-2',
+        author: 'Marcus Vance',
+        handle: '@mvance.field',
+        time: '3h ago',
+        text: 'The way highlights roll off on wet stone without crushing shadow detail is remarkably clean.',
+        replies: []
+      }
+    ]
+  },
+  {
+    id: 'p-103',
+    type: 'micro',
+    authorId: 'c-3',
+    title: '',
+    subtitle: '',
+    publishedAt: '35m ago',
+    tags: ['creator-economy', 'product-craft'],
+    body: 'The best subscription publications do not manufacture daily urgency. They earn recurring trust by publishing fewer, denser pieces with clear intellectual provenance and zero algorithmic rage-bait.',
+    likes: 264,
+    bookmarks: 91,
+    reposts: 38,
+    isPaywalled: false,
+    unlockPrice: 0,
+    comments: [
+      {
+        id: 'cm-3',
+        author: 'Elena Rostova',
+        handle: '@elena.systems',
+        time: '18m ago',
+        text: 'Signal-to-noise ratio is the real retention moat.',
+        replies: []
+      }
+    ]
+  },
+  {
+    id: 'p-104',
+    type: 'longform',
+    authorId: 'c-3',
+    title: 'Designing Paywalls That Respect Reader Curiosity',
+    subtitle: 'Why abrupt hard gates break flow—and how generous framing, metered previews, and supporter tiers convert genuine readers.',
+    coverImage: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?w=1200&h=640&fit=crop&q=80',
+    publishedAt: '1d ago',
+    tags: ['monetization', 'publishing', 'ux'],
+    likes: 695,
+    bookmarks: 312,
+    reposts: 88,
+    isPaywalled: true,
+    unlockPrice: 3,
+    previewExcerpt:
+      'Readers rarely resent paying for craftsmanship; they resent feeling ambushed mid-thought without context. A well-calibrated preview proves thesis clarity before asking for patronage.',
+    sections: [
+      {
+        id: 'sec-201',
+        heading: '1. Thesis First, Paywall After Proof',
+        body: 'When the opening paragraphs establish empirical framing and clear structure, unlocking an essay feels like turning the page of an annotated monograph rather than hitting a tollbooth.'
+      },
+      {
+        id: 'sec-202',
+        heading: '2. Stacking Membership & Single-Issue Unlock',
+        body: 'Not every first-time reader is ready for an annual subscription. Offering a low-friction single-essay unlock alongside a clear membership path captures high-intent readers immediately.'
+      }
+    ],
+    codeSnippet: `// Entitlement check: subscriber OR unlocked post OR author
+export function canReadFullPost(userId: string, post: Post, entitlements: Entitlements) {
+  if (!post.isPaywalled) return true;
+  if (post.authorId === userId) return true;
+  return (
+    entitlements.subscribedAuthorIds.has(post.authorId) ||
+    entitlements.unlockedPostIds.has(post.id)
+  );
+}`,
+    quote: '“Patronage scales when readers feel like co-conspirators in an ongoing body of work.”',
+    comments: []
+  },
+  {
+    id: 'p-105',
+    type: 'video',
+    authorId: 'c-4',
+    title: 'Braun-Inspired Tactile Detent Dial Prototype',
+    subtitle: 'Testing magnetic detent torque, anodized aluminum chamfering, and subtle acoustic feedback.',
+    coverImage: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=900&h=1200&fit=crop&q=80',
+    videoDurationSec: 34,
+    publishedAt: '6h ago',
+    tags: ['industrial-design', 'hardware', 'craft'],
+    likes: 842,
+    bookmarks: 276,
+    reposts: 59,
+    isPaywalled: false,
+    unlockPrice: 0,
+    chapters: [
+      { time: 0, label: '12-Step Detent Feel' },
+      { time: 14, label: 'Micro-Bevel Lighting' },
+      { time: 25, label: 'Acoustic Click Test' }
+    ],
+    comments: []
+  }
+];
+
+const INITIAL_NOTIFICATIONS = [
+  {
+    id: 'n-1',
+    type: 'tip',
+    title: 'Reader Tip Received (+$12.00)',
+    detail: 'Maya Lin-Kerr tipped on "Why Calm Distributed Systems Outlast Heroic Oncall Culture".',
+    time: '9m ago',
+    unread: true
+  },
+  {
+    id: 'n-2',
+    type: 'subscribe',
+    title: 'New Annual Subscriber',
+    detail: 'Kenji Takahashi upgraded to Annual Patron tier.',
+    time: '1h ago',
+    unread: true
+  },
+  {
+    id: 'n-3',
+    type: 'comment',
+    title: 'New Reply in Thread',
+    detail: 'Elena Rostova replied to your note on idempotency keys.',
+    time: '3h ago',
+    unread: false
+  }
+];
+
+const INITIAL_LEDGER = [
+  {
+    id: 'tx-9001',
+    type: 'SUBSCRIPTION',
+    counterparty: 'Elena Rostova (Monthly)',
+    amount: -9.0,
+    status: 'SETTLED',
+    timestamp: '2026-12-02 19:14',
+    idempotencyKey: 'idem_sub_9001'
+  },
+  {
+    id: 'tx-9002',
+    type: 'TIP',
+    counterparty: 'Kenji Takahashi',
+    amount: -5.0,
+    status: 'SETTLED',
+    timestamp: '2026-12-02 21:08',
+    idempotencyKey: 'idem_tip_9002'
+  },
+  {
+    id: 'tx-9003',
+    type: 'CREATOR_PAYOUT_CREDIT',
+    counterparty: 'FOLIO // STREAM Ledger Settlement',
+    amount: 148.5,
+    status: 'AVAILABLE',
+    timestamp: '2026-12-03 00:00',
+    idempotencyKey: 'idem_settle_9003'
+  }
+];
+
+function estimateReadingTime(post) {
+  if (post.type === 'video') return `${Math.max(1, Math.round((post.videoDurationSec || 40) / 60))}m watch`;
+  const text = [
+    post.title,
+    post.subtitle,
+    post.previewExcerpt,
+    post.body,
+    post.quote,
+    ...(post.sections || []).flatMap((s) => [s.heading, s.body])
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  const mins = Math.max(1, Math.ceil(words / 160));
+  return `${mins} min read`;
+}
+
+// --- MAIN APPLICATION ---
+
+export default function App() {
+  // Theme: Editorial warm light ('light') vs Immersive dark ('dark')
+  const [theme, setTheme] = useState('light');
+  const isDark = theme === 'dark';
+
+  // Navigation & Feed Tabs
+  const [activeNav, setActiveNav] = useState('feed'); // 'feed' | 'studio' | 'notifications' | 'wallet'
+  const [feedTab, setFeedTab] = useState('for-you'); // 'for-you' | 'following' | 'longform' | 'video'
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedTag, setSelectedTag] = useState(null);
+
+  // Loading Skeleton state on tab/filter switch
+  const [isLoadingFeed, setIsLoadingFeed] = useState(false);
+
+  // Core Domain State
+  const [posts, setPosts] = useState(INITIAL_POSTS);
+  const [likedIds, setLikedIds] = useState(() => new Set(['p-102']));
+  const [bookmarkedIds, setBookmarkedIds] = useState(() => new Set(['p-101']));
+  const [repostedIds, setRepostedIds] = useState(() => new Set());
+  const [followingIds, setFollowingIds] = useState(() => new Set(['c-1', 'c-2']));
+  const [subscribedCreatorIds, setSubscribedCreatorIds] = useState(() => new Set(['c-1']));
+  const [unlockedPostIds, setUnlockedPostIds] = useState(() => new Set());
+
+  // Reader & Comment Drawer State
+  const [activeReaderPostId, setActiveReaderPostId] = useState(null);
+  const [paywallPreviewMode, setPaywallPreviewMode] = useState(false);
+  const [commentDrawerPostId, setCommentDrawerPostId] = useState(null);
+  const [commentDraft, setCommentDraft] = useState('');
+
+  // Micro-post Composer State
+  const [microText, setMicroText] = useState('');
+  const [microTags, setMicroTags] = useState('craft, essays');
+
+  // Longform Editor State (Tiptap-like rich block editor)
+  const [editorTitle, setEditorTitle] = useState('Designing High-Signal Feeds Without Algorithmic Drift');
+  const [editorSubtitle, setEditorSubtitle] = useState('Ranking by epistemic value, chronological clarity, and creator-reader alignment.');
+  const [editorBody, setEditorBody] = useState(
+    '## 1. Chronological Anchor + Topic Affinity\nReaders appreciate knowing why a piece appeared in their stream. Pairing explicit topic subscriptions with transparent recency avoids black-box whiplash.\n\n## 2. Respecting Reading Depth\nA 12-minute essay demands a different cognitive posture than a 30-second video clip. Giving each format dedicated pacing and typographic care raises completion rates.'
+  );
+  const [editorQuote, setEditorQuote] = useState('“Good tools get out of the way of clear thinking.”');
+  const [editorCode, setEditorCode] = useState(`export function rankFeedItem(item: FeedItem, nowMs: number) {\n  const ageHours = Math.max(0.25, (nowMs - item.createdAtMs) / 36e5);\n  return (item.bookmarks * 2.2 + item.likes) / Math.pow(ageHours + 1.5, 1.15);\n}`);
+  const [editorPaywalled, setEditorPaywalled] = useState(true);
+  const [editorPreviewToggle, setEditorPreviewToggle] = useState(false);
+  const [saveStatus, setSaveStatus] = useState('Saved · Draft synced'); // 'Saving...' | 'Saved · Draft synced'
+
+  // Video Stream Interactive State
+  const [activeVideoId, setActiveVideoId] = useState('p-102');
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [isMuted, setIsMuted] = useState(true);
+  const [playbackSpeed, setPlaybackSpeed] = useState(1);
+  const [videoProgress, setVideoProgress] = useState(28); // 0 - 100%
+  const [videoAspect, setVideoAspect] = useState('vertical'); // 'vertical' | 'horizontal'
+  const [isFullscreenVideo, setIsFullscreenVideo] = useState(false);
+
+  // Notifications & Monetization / Ledger Modal State
+  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
+  const [walletBalance, setWalletBalance] = useState(134.5); // User spending/creator ledger balance ($)
+  const [creatorEarnings, setCreatorEarnings] = useState(148.5);
+  const [ledgerEntries, setLedgerEntries] = useState(INITIAL_LEDGER);
+  const [monetizeModal, setMonetizeModal] = useState({
+    open: false,
+    mode: 'tip', // 'tip' | 'subscribe' | 'unlock'
+    creatorId: 'c-1',
+    postId: null,
+    amount: 5,
+    billingCycle: 'monthly' // 'monthly' | 'annual'
+  });
+  const [toastMessage, setToastMessage] = useState(null);
+
+  const showToast = useCallback((msg) => {
+    setToastMessage(msg);
+  }, []);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const t = setTimeout(() => setToastMessage(null), 3200);
+    return () => clearTimeout(t);
+  }, [toastMessage]);
+
+  // Simulate subtle skeleton loading when switching feed tabs or tag filter
+  useEffect(() => {
+    setIsLoadingFeed(true);
+    const timer = setTimeout(() => setIsLoadingFeed(false), 220);
+    return () => clearTimeout(timer);
+  }, [feedTab, selectedTag]);
+
+  // Autosave indicator simulation for Longform Studio Editor
+  useEffect(() => {
+    setSaveStatus('Saving draft...');
+    const t = setTimeout(() => {
+      setSaveStatus('Saved · Autosaved just now');
+    }, 650);
+    return () => clearTimeout(t);
+  }, [editorTitle, editorSubtitle, editorBody, editorQuote, editorCode, editorPaywalled]);
+
+  // Video playback timer simulation
+  const videoPosts = useMemo(() => posts.filter((p) => p.type === 'video'), [posts]);
+  const currentVideoPost = useMemo(
+    () => videoPosts.find((v) => v.id === activeVideoId) || videoPosts[0],
+    [videoPosts, activeVideoId]
+  );
+
+  useEffect(() => {
+    if (!isPlaying || !currentVideoPost) return;
+    const duration = currentVideoPost.videoDurationSec || 40;
+    const intervalMs = 200;
+    const stepPercent = ((intervalMs / 1000) / duration) * 100 * playbackSpeed;
+
+    const timer = setInterval(() => {
+      setVideoProgress((prev) => {
+        if (prev + stepPercent >= 100) return 0;
+        return prev + stepPercent;
+      });
+    }, intervalMs);
+    return () => clearInterval(timer);
+  }, [isPlaying, playbackSpeed, currentVideoPost]);
+
+  // Keyboard shortcuts for video player when viewing video stream or fullscreen
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+      if (feedTab === 'video' || isFullscreenVideo) {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          setIsPlaying((p) => !p);
+        } else if (e.key === 'm' || e.key === 'M') {
+          setIsMuted((m) => !m);
+        } else if (e.key === 'ArrowRight') {
+          setVideoProgress((p) => Math.min(100, p + 8));
+        } else if (e.key === 'ArrowLeft') {
+          setVideoProgress((p) => Math.max(0, p - 8));
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [feedTab, isFullscreenVideo]);
+
+  // Helpers
+  const getCreator = useCallback(
+    (authorId) => CREATORS.find((c) => c.id === authorId) || CREATORS[0],
+    []
+  );
+
+  const isPostUnlocked = useCallback(
+    (post) => {
+      if (!post.isPaywalled) return true;
+      if (paywallPreviewMode) return false;
+      return subscribedCreatorIds.has(post.authorId) || unlockedPostIds.has(post.id);
+    },
+    [subscribedCreatorIds, unlockedPostIds, paywallPreviewMode]
+  );
+
+  // Optimistic Interactions
+  const toggleLike = (postId) => {
+    setLikedIds((prev) => {
+      const next = new Set(prev);
+      const adding = !next.has(postId);
+      if (adding) next.add(postId);
+      else next.delete(postId);
+      setPosts((ps) =>
+        ps.map((p) => (p.id === postId ? { ...p, likes: p.likes + (adding ? 1 : -1) } : p))
+      );
+      return next;
+    });
+  };
+
+  const toggleBookmark = (postId) => {
+    setBookmarkedIds((prev) => {
+      const next = new Set(prev);
+      const adding = !next.has(postId);
+      if (adding) next.add(postId);
+      else next.delete(postId);
+      setPosts((ps) =>
+        ps.map((p) => (p.id === postId ? { ...p, bookmarks: p.bookmarks + (adding ? 1 : -1) } : p))
+      );
+      showToast(adding ? 'Saved to reading & study library' : 'Removed from library');
+      return next;
+    });
+  };
+
+  const toggleRepost = (postId) => {
+    setRepostedIds((prev) => {
+      const next = new Set(prev);
+      const adding = !next.has(postId);
+      if (adding) next.add(postId);
+      else next.delete(postId);
+      setPosts((ps) =>
+        ps.map((p) => (p.id === postId ? { ...p, reposts: p.reposts + (adding ? 1 : -1) } : p))
+      );
+      showToast(adding ? 'Reposted to your followers' : 'Repost removed');
+      return next;
+    });
+  };
+
+  const toggleFollow = (creatorId) => {
+    const creator = getCreator(creatorId);
+    setFollowingIds((prev) => {
+      const next = new Set(prev);
+      const adding = !next.has(creatorId);
+      if (adding) next.add(creatorId);
+      else next.delete(creatorId);
+      showToast(adding ? `Following ${creator.name}` : `Unfollowed ${creator.name}`);
+      return next;
+    });
+  };
+
+  // Publish Micro-post
+  const handlePublishMicro = (e) => {
+    e.preventDefault();
+    const trimmed = microText.trim();
+    if (!trimmed) return;
+    const parsedTags = microTags
+      .split(',')
+      .map((t) => t.trim().replace(/^#/, '').toLowerCase())
+      .filter(Boolean);
+
+    const newPost = {
+      id: `p-${Date.now()}`,
+      type: 'micro',
+      authorId: 'c-1',
+      title: '',
+      subtitle: '',
+      body: trimmed,
+      publishedAt: 'Just now',
+      tags: parsedTags.length ? parsedTags : ['notes'],
+      likes: 1,
+      bookmarks: 0,
+      reposts: 0,
+      isPaywalled: false,
+      unlockPrice: 0,
+      comments: []
+    };
+    setPosts((prev) => [newPost, ...prev]);
+    setMicroText('');
+    showToast('Short note published to stream');
+  };
+
+  // Publish Longform Essay from Studio Editor
+  const handlePublishLongform = () => {
+    if (!editorTitle.trim() || !editorBody.trim()) return;
+    const lines = editorBody.split('\n').filter((l) => l.trim());
+    const sections = [];
+    let current = { id: 'sec-new-1', heading: 'Overview', body: '' };
+
+    for (const line of lines) {
+      if (line.startsWith('## ')) {
+        if (current.body.trim()) sections.push(current);
+        current = {
+          id: `sec-${sections.length + 2}`,
+          heading: line.replace(/^##\s+/, ''),
+          body: ''
+        };
+      } else {
+        current.body = current.body ? `${current.body} ${line.trim()}` : line.trim();
+      }
+    }
+    if (current.body.trim()) sections.push(current);
+
+    const newEssay = {
+      id: `p-${Date.now()}`,
+      type: 'longform',
+      authorId: 'c-1',
+      title: editorTitle.trim(),
+      subtitle: editorSubtitle.trim() || 'Deep-dive editorial essay.',
+      coverImage: 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1200&h=640&fit=crop&q=80',
+      publishedAt: 'Just now',
+      tags: ['essays', 'product', 'craft'],
+      likes: 1,
+      bookmarks: 1,
+      reposts: 0,
+      isPaywalled: editorPaywalled,
+      unlockPrice: editorPaywalled ? 4 : 0,
+      previewExcerpt: sections[0]?.body || editorBody.slice(0, 180),
+      sections,
+      codeSnippet: editorCode,
+      quote: editorQuote,
+      comments: []
+    };
+
+    setPosts((prev) => [newEssay, ...prev]);
+    setActiveNav('feed');
+    setFeedTab('longform');
+    setActiveReaderPostId(newEssay.id);
+    showToast('Longform essay published & indexed');
+  };
+
+  // Add Comment to Post
+  const handleAddComment = (e) => {
+    e.preventDefault();
+    if (!commentDraft.trim() || !commentDrawerPostId) return;
+    const newComment = {
+      id: `cm-${Date.now()}`,
+      author: 'You (Elena Rostova)',
+      handle: '@elena.systems',
+      time: 'Just now',
+      text: commentDraft.trim(),
+      replies: []
+    };
+    setPosts((prev) =>
+      prev.map((p) =>
+        p.id === commentDrawerPostId ? { ...p, comments: [...(p.comments || []), newComment] } : p
+      )
+    );
+    setCommentDraft('');
+    showToast('Comment posted');
+  };
+
+  // Monetization Execution (Tip, Subscribe, Unlock Post) with Optimistic Ledger Update
+  const openMonetizeModal = ({ mode, creatorId, postId = null, amount = 5 }) => {
+    setMonetizeModal({
+      open: true,
+      mode,
+      creatorId,
+      postId,
+      amount,
+      billingCycle: 'monthly'
+    });
+  };
+
+  const handleConfirmMonetization = () => {
+    const creator = getCreator(monetizeModal.creatorId);
+    const targetPost = posts.find((p) => p.id === monetizeModal.postId);
+
+    let chargeAmount = Number(monetizeModal.amount) || 5;
+    let entryType = 'TIP';
+    let label = `Tip to ${creator.name}`;
+
+    if (monetizeModal.mode === 'subscribe') {
+      chargeAmount =
+        monetizeModal.billingCycle === 'annual' ? creator.annualPrice : creator.monthlyPrice;
+      entryType = 'SUBSCRIPTION';
+      label = `${creator.name} (${monetizeModal.billingCycle === 'annual' ? 'Annual' : 'Monthly'} Tier)`;
+    } else if (monetizeModal.mode === 'unlock') {
+      chargeAmount = targetPost?.unlockPrice || 3;
+      entryType = 'UNLOCK_POST';
+      label = `Unlock Essay: "${targetPost?.title?.slice(0, 34) || 'Premium Post'}..."`;
+    }
+
+    if (walletBalance < chargeAmount) {
+      showToast('Insufficient wallet balance — top up on the Ledger tab');
+      return;
+    }
+
+    // Optimistic balance & immutable ledger append
+    setWalletBalance((b) => Number((b - chargeAmount).toFixed(2)));
+    setCreatorEarnings((e) => Number((e + chargeAmount * 0.9).toFixed(2))); // 90% creator split
+
+    const newLedgerRow = {
+      id: `tx-${Math.floor(1000 + Math.random() * 9000)}`,
+      type: entryType,
+      counterparty: label,
+      amount: -chargeAmount,
+      status: 'SETTLED',
+      timestamp: 'Just now',
+      idempotencyKey: `idem_${Date.now().toString(36)}`
+    };
+
+    setLedgerEntries((prev) => [newLedgerRow, ...prev]);
+
+    if (monetizeModal.mode === 'subscribe') {
+      setSubscribedCreatorIds((prev) => new Set(prev).add(creator.id));
+      setFollowingIds((prev) => new Set(prev).add(creator.id));
+      showToast(`Subscribed to ${creator.name} · All subscriber essays unlocked`);
+    } else if (monetizeModal.mode === 'unlock' && targetPost) {
+      setUnlockedPostIds((prev) => new Set(prev).add(targetPost.id));
+      showToast(`Unlocked "${targetPost.title}"`);
+    } else {
+      showToast(`Sent $${chargeAmount.toFixed(2)} tip to ${creator.name} (90% to creator)`);
+    }
+
+    setNotifications((prev) => [
+      {
+        id: `n-${Date.now()}`,
+        type: 'tip',
+        title: `Ledger Receipt · $${chargeAmount.toFixed(2)}`,
+        detail: `${label} · Idempotency verified`,
+        time: 'Just now',
+        unread: true
+      },
+      ...prev
+    ]);
+
+    setMonetizeModal((m) => ({ ...m, open: false }));
+  };
+
+  // Filtered Feed Posts
+  const filteredPosts = useMemo(() => {
+    return posts.filter((post) => {
+      if (feedTab === 'following' && !followingIds.has(post.authorId)) return false;
+      if (feedTab === 'longform' && post.type !== 'longform') return false;
+      if (feedTab === 'video' && post.type !== 'video') return false;
+      if (selectedTag && !(post.tags || []).includes(selectedTag)) return false;
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const author = getCreator(post.authorId);
+        const hay = `${post.title} ${post.subtitle} ${post.body || ''} ${author.name} ${(post.tags || []).join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [posts, feedTab, followingIds, selectedTag, searchQuery, getCreator]);
+
+  const activeReaderPost = useMemo(
+    () => posts.find((p) => p.id === activeReaderPostId) || null,
+    [posts, activeReaderPostId]
+  );
+
+  const commentDrawerPost = useMemo(
+    () => posts.find((p) => p.id === commentDrawerPostId) || null,
+    [posts, commentDrawerPostId]
+  );
+
+  const unreadCount = useMemo(
+    () => notifications.filter((n) => n.unread).length,
+    [notifications]
+  );
+
+  const trendingTags = ['distributed-systems', 'cinematography', 'creator-economy', 'monetization', 'hardware'];
+
+  // Theme tokens
+  const surfaceBg = isDark ? 'bg-[#0B0C0E] text-[#F3F4F6]' : 'bg-[#FAF8F5] text-[#141413]';
+  const cardBg = isDark
+    ? 'bg-[#13151A] border-[#232730]'
+    : 'bg-[#FFFFFF] border-[#E7E3DC] shadow-[0_1px_2px_rgba(20,20,19,0.04)]';
+  const subtleBg = isDark ? 'bg-[#191C24]' : 'bg-[#F2EFE9]';
+  const mutedText = isDark ? 'text-[#9CA3AF]' : 'text-[#5C5852]';
+  const accentBtn = isDark
+    ? 'bg-[#F59E0B] text-[#0B0C0E] hover:bg-[#FBBF24]'
+    : 'bg-[#E04F26] text-[#FFFFFF] hover:bg-[#C8411B]';
+  const accentText = isDark ? 'text-[#F59E0B]' : 'text-[#E04F26]';
+  const borderClass = isDark ? 'border-[#232730]' : 'border-[#E7E3DC]';
+
+  // Editor live metrics
+  const editorSectionsPreview = useMemo(() => {
+    const lines = editorBody.split('\n').filter((l) => l.trim());
+    const list = [];
+    let cur = { id: 'p-sec-1', heading: 'Introduction', body: '' };
+    for (const line of lines) {
+      if (line.startsWith('## ')) {
+        if (cur.body.trim()) list.push(cur);
+        cur = { id: `p-sec-${list.length + 2}`, heading: line.replace(/^##\s+/, ''), body: '' };
+      } else {
+        cur.body = cur.body ? `${cur.body} ${line.trim()}` : line.trim();
+      }
+    }
+    if (cur.body.trim()) list.push(cur);
+    return list;
+  }, [editorBody]);
+
+  const editorReadTime = useMemo(() => {
+    const words = `${editorTitle} ${editorSubtitle} ${editorBody} ${editorQuote}`
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean).length;
+    return `${Math.max(1, Math.ceil(words / 160))} min read`;
+  }, [editorTitle, editorSubtitle, editorBody, editorQuote]);
+
+  return (
+    <div className={`min-h-screen transition-colors duration-200 ${surfaceBg} selection:bg-[#E04F26]/20`}>
+      {/* Top Sticky Header */}
+      <header
+        className={`sticky top-0 z-30 border-b backdrop-blur-md ${borderClass} ${
+          isDark ? 'bg-[#0B0C0E]/85' : 'bg-[#FAF8F5]/88'
+        }`}
+      >
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          {/* Brand Logo */}
+          <button
+            onClick={() => {
+              setActiveNav('feed');
+              setSelectedTag(null);
+            }}
+            className="flex items-center gap-2.5 text-left group"
+          >
+            <span
+              className={`flex h-9 w-9 items-center justify-center rounded-lg font-serif text-lg font-bold tracking-tight transition-transform group-hover:scale-105 ${accentBtn}`}
+            >
+              F
+            </span>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="font-serif text-base font-bold tracking-tight sm:text-lg">
+                  FOLIO
+                </span>
+                <span className={`text-[10px] font-semibold uppercase tracking-widest px-1.5 py-0.5 rounded ${subtleBg} ${mutedText}`}>
+                  STREAM
+                </span>
+              </div>
+              <p className={`hidden text-[11px] sm:block ${mutedText}`}>
+                Essays · Notes · Cinema · Patronage
+              </p>
+            </div>
+          </button>
+
+          {/* Global Search Input */}
+          <div className="relative flex-1 max-w-md">
+            <Search className={`pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 ${mutedText}`} />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search essays, creators, #tags, film studies..."
+              className={`w-full rounded-full border py-2 pl-9 pr-4 text-sm outline-none transition-colors ${borderClass} ${subtleBg} focus:border-[#E04F26]`}
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                className={`absolute right-3 top-1/2 -translate-y-1/2 ${mutedText} hover:opacity-80`}
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+
+          {/* Right Header Controls */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setActiveNav('studio')}
+              className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${accentBtn}`}
+            >
+              <PenTool className="h-3.5 w-3.5" />
+              Write Essay
+            </button>
+
+            <button
+              onClick={() => setActiveNav(activeNav === 'notifications' ? 'feed' : 'notifications')}
+              aria-label="Notifications"
+              className={`relative flex h-9 w-9 items-center justify-center rounded-full border transition ${borderClass} ${cardBg}`}
+            >
+              <Bell className="h-4 w-4" />
+              {unreadCount > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E04F26] px-1 text-[10px] font-bold text-white">
+                  {unreadCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+              aria-label="Toggle light or dark mode"
+              className={`flex h-9 w-9 items-center justify-center rounded-full border transition ${borderClass} ${cardBg}`}
+              title={isDark ? 'Switch to Editorial Light Mode' : 'Switch to Immersive Dark Mode'}
+            >
+              {isDark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Responsive 3-Column Container */}
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-6 pb-24 sm:px-6 lg:grid-cols-12 lg:pb-10">
+        {/* LEFT COLUMN: Navigation & Creator Studio Quick Actions (3 cols on lg) */}
+        <aside className="hidden lg:col-span-3 lg:block">
+          <div className="sticky top-24 space-y-4">
+            <nav className={`rounded-2xl border p-2.5 ${cardBg}`}>
+              {[
+                { id: 'feed', label: 'Explore & Stream', icon: Flame },
+                { id: 'studio', label: 'Essay Studio', icon: PenTool },
+                { id: 'notifications', label: 'Activity & Alerts', icon: Bell, badge: unreadCount },
+                { id: 'wallet', label: 'Ledger & Patronage', icon: Wallet }
+              ].map((item) => {
+                const Icon = item.icon;
+                const active = activeNav === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveNav(item.id)}
+                    className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+                      active
+                        ? isDark
+                          ? 'bg-[#F59E0B]/15 text-[#F59E0B]'
+                          : 'bg-[#E04F26]/10 text-[#E04F26]'
+                        : `${mutedText} hover:bg-black/5 dark:hover:bg-white/5`
+                    }`}
+                  >
+                    <span className="flex items-center gap-3">
+                      <Icon className="h-4 w-4" />
+                      {item.label}
+                    </span>
+                    {item.badge > 0 && (
+                      <span className="rounded-full bg-[#E04F26] px-2 py-0.5 text-[11px] font-bold text-white">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* Creator Balance & Patronage Card */}
+            <div className={`rounded-2xl border p-4 ${cardBg}`}>
+              <div className="flex items-center justify-between">
+                <span className={`text-xs font-semibold uppercase tracking-wider ${mutedText}`}>
+                  Reader Wallet
+                </span>
+                <ShieldCheck className={`h-4 w-4 ${accentText}`} />
+              </div>
+              <div className="mt-2 flex items-baseline justify-between">
+                <span className="font-serif text-2xl font-bold">${walletBalance.toFixed(2)}</span>
+                <span className={`text-xs ${mutedText}`}>
+                  {subscribedCreatorIds.size} active tier{subscribedCreatorIds.size === 1 ? '' : 's'}
+                </span>
+              </div>
+              <p className={`mt-1.5 text-xs ${mutedText}`}>
+                Creator earnings accrued: <strong className="font-semibold">${creatorEarnings.toFixed(2)}</strong> (90% split)
+              </p>
+              <div className="mt-3.5 flex gap-2">
+                <button
+                  onClick={() =>
+                    openMonetizeModal({ mode: 'tip', creatorId: 'c-1', amount: 10 })
+                  }
+                  className={`flex-1 rounded-xl py-2 text-xs font-semibold transition ${accentBtn}`}
+                >
+                  Send Patron Tip
+                </button>
+                <button
+                  onClick={() => setActiveNav('wallet')}
+                  className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${borderClass} ${subtleBg}`}
+                >
+                  Ledger
+                </button>
+              </div>
+            </div>
+
+            {/* Mode & Preview Helper */}
+            <div className={`rounded-2xl border p-4 text-xs ${cardBg}`}>
+              <div className="flex items-center justify-between">
+                <span className="font-semibold">Paywall Reader Preview</span>
+                <button
+                  onClick={() => setPaywallPreviewMode((v) => !v)}
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                    paywallPreviewMode
+                      ? 'bg-amber-500/20 text-amber-500'
+                      : `${subtleBg} ${mutedText}`
+                  }`}
+                >
+                  {paywallPreviewMode ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                  {paywallPreviewMode ? 'Locked View' : 'Normal View'}
+                </button>
+              </div>
+              <p className={`mt-2 leading-relaxed ${mutedText}`}>
+                Simulate a non-subscriber seeing gated sections on paywalled essays.
+              </p>
+            </div>
+          </div>
+        </aside>
+
+        {/* CENTER COLUMN: Multi-Mode Feed / Studio / Notifications / Wallet (6 cols on lg) */}
+        <main className="lg:col-span-6 space-y-5">
+          {activeNav === 'feed' && (
+            <>
+              {/* Micro-Post Quick Composer */}
+              <form onSubmit={handlePublishMicro} className={`rounded-2xl border p-4 ${cardBg}`}>
+                <div className="flex items-start gap-3">
+                  <img
+                    src={CREATORS[0].avatar}
+                    alt={CREATORS[0].name}
+                    className="h-10 w-10 rounded-full object-cover"
+                  />
+                  <div className="flex-1 space-y-2.5">
+                    <textarea
+                      rows={2}
+                      value={microText}
+                      onChange={(e) => setMicroText(e.target.value)}
+                      placeholder="Share a sharp note, thesis fragment, or field observation..."
+                      className={`w-full resize-none rounded-xl border p-2.5 text-sm outline-none transition ${borderClass} ${subtleBg} focus:border-[#E04F26]`}
+                    />
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 text-xs">
+                        <span className={mutedText}>Tags:</span>
+                        <input
+                          type="text"
+                          value={microTags}
+                          onChange={(e) => setMicroTags(e.target.value)}
+                          className={`w-36 rounded-lg border px-2 py-1 text-xs outline-none ${borderClass} ${subtleBg}`}
+                        />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setActiveNav('studio')}
+                          className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${borderClass} ${mutedText} hover:opacity-80`}
+                        >
+                          Longform Editor →
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={!microText.trim()}
+                          className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition disabled:opacity-40 ${accentBtn}`}
+                        >
+                          <Send className="h-3.5 w-3.5" />
+                          Post Note
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </form>
+
+              {/* Feed Mode Tabs: For You / Following / Longform / Short Video */}
+              <div className={`flex items-center gap-1.5 overflow-x-auto rounded-2xl border p-1.5 ${cardBg}`}>
+                {[
+                  { id: 'for-you', label: 'For You', icon: Sparkles },
+                  { id: 'following', label: 'Following', icon: Users },
+                  { id: 'longform', label: 'Longform Essays', icon: BookOpen },
+                  { id: 'video', label: 'Video Stream', icon: Video }
+                ].map((tab) => {
+                  const Icon = tab.icon;
+                  const active = feedTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => setFeedTab(tab.id)}
+                      className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                        active ? accentBtn : `${mutedText} hover:opacity-85`
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Active Tag Filter Pill */}
+              {selectedTag && (
+                <div className="flex items-center justify-between rounded-xl border px-3.5 py-2 text-xs font-medium ${borderClass} ${subtleBg}">
+                  <span>
+                    Filtered by topic: <strong className={accentText}>#{selectedTag}</strong>
+                  </span>
+                  <button
+                    onClick={() => setSelectedTag(null)}
+                    className="inline-flex items-center gap-1 font-semibold underline"
+                  >
+                    Clear <X className="h-3 w-3" />
+                  </button>
+                </div>
+              )}
+
+              {/* Dedicated Immersive Video Stream Stage when Video Tab is Selected */}
+              {feedTab === 'video' && currentVideoPost && (
+                <section
+                  className={`rounded-2xl border p-4 transition ${
+                    isFullscreenVideo
+                      ? 'fixed inset-0 z-50 rounded-none border-0 bg-[#0B0C0E] text-white flex flex-col justify-between overflow-y-auto'
+                      : `${cardBg}`
+                  }`}
+                >
+                  {/* Video Selector Strip */}
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 overflow-x-auto">
+                      {videoPosts.map((vp) => {
+                        const isCur = vp.id === currentVideoPost.id;
+                        return (
+                          <button
+                            key={vp.id}
+                            onClick={() => {
+                              setActiveVideoId(vp.id);
+                              setVideoProgress(0);
+                              setIsPlaying(true);
+                            }}
+                            className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                              isCur
+                                ? accentBtn
+                                : `${subtleBg} ${mutedText}`
+                            }`}
+                          >
+                            {getCreator(vp.authorId).name.split(' ')[0]} · {vp.videoDurationSec}s
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() =>
+                          setVideoAspect((a) => (a === 'vertical' ? 'horizontal' : 'vertical'))
+                        }
+                        className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium ${borderClass} ${subtleBg}`}
+                        title="Toggle Vertical 9:16 or Widescreen 16:9"
+                      >
+                        {videoAspect === 'vertical' ? (
+                          <>
+                            <Smartphone className="h-3.5 w-3.5" /> 9:16
+                          </>
+                        ) : (
+                          <>
+                            <Monitor className="h-3.5 w-3.5" /> 16:9
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        onClick={() => setIsFullscreenVideo((f) => !f)}
+                        className={`rounded-lg border p-1.5 ${borderClass} ${subtleBg}`}
+                        aria-label="Toggle fullscreen video"
+                      >
+                        {isFullscreenVideo ? (
+                          <Minimize2 className="h-3.5 w-3.5" />
+                        ) : (
+                          <Maximize2 className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Player Viewport */}
+                  <div
+                    onClick={() => setIsPlaying((p) => !p)}
+                    className={`relative mx-auto cursor-pointer overflow-hidden rounded-2xl bg-black ${
+                      videoAspect === 'vertical'
+                        ? 'aspect-[9/13] max-h-[520px] w-full max-w-[340px]'
+                        : 'aspect-video w-full'
+                    }`}
+                  >
+                    <img
+                      src={currentVideoPost.coverImage}
+                      alt={currentVideoPost.title}
+                      style={{
+                        transform: isPlaying
+                          ? `scale(${1.02 + (videoProgress / 100) * 0.08})`
+                          : 'scale(1.02)'
+                      }}
+                      className="h-full w-full object-cover transition-transform duration-300"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30" />
+
+                    {/* Center Play/Pause Feedback */}
+                    {!isPlaying && (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-sm">
+                          <Play className="h-7 w-7 fill-current ml-0.5" />
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Top Badge */}
+                    <div className="absolute left-3 top-3 flex items-center gap-2">
+                      <span className="rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
+                        {isPlaying ? 'PLAYING' : 'PAUSED'} · {playbackSpeed}x
+                      </span>
+                    </div>
+
+                    {/* Bottom Overlay Caption & Quick Actions */}
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="absolute inset-x-0 bottom-0 p-4 text-white space-y-2.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <img
+                            src={getCreator(currentVideoPost.authorId).avatar}
+                            alt=""
+                            className="h-8 w-8 rounded-full border border-white/40 object-cover"
+                          />
+                          <div>
+                            <p className="text-xs font-bold">
+                              {getCreator(currentVideoPost.authorId).name}
+                            </p>
+                            <p className="text-[11px] text-white/75">
+                              {getCreator(currentVideoPost.authorId).handle}
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() =>
+                            openMonetizeModal({
+                              mode: 'tip',
+                              creatorId: currentVideoPost.authorId,
+                              postId: currentVideoPost.id,
+                              amount: 5
+                            })
+                          }
+                          className="rounded-full bg-[#F59E0B] px-3 py-1 text-xs font-bold text-black hover:bg-[#FBBF24]"
+                        >
+                          Tip $5
+                        </button>
+                      </div>
+
+                      <div>
+                        <h3 className="font-serif text-base font-bold leading-snug">
+                          {currentVideoPost.title}
+                        </h3>
+                        <p className="text-xs text-white/80 line-clamp-2">
+                          {currentVideoPost.subtitle}
+                        </p>
+                      </div>
+
+                      {/* Scrubbing Progress Bar */}
+                      <div>
+                        <input
+                          type="range"
+                          min={0}
+                          max={100}
+                          step={0.5}
+                          value={videoProgress}
+                          onChange={(e) => setVideoProgress(Number(e.target.value))}
+                          aria-label="Scrub video timeline"
+                          className="h-1.5 w-full cursor-pointer accent-[#F59E0B]"
+                        />
+                        <div className="mt-1 flex justify-between text-[11px] text-white/75">
+                          <span>
+                            {Math.floor(((videoProgress / 100) * currentVideoPost.videoDurationSec))}s
+                          </span>
+                          <span>{currentVideoPost.videoDurationSec}s</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Player Transport Controls */}
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => setIsPlaying((p) => !p)}
+                        className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold ${accentBtn}`}
+                      >
+                        {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                        {isPlaying ? 'Pause' : 'Play'}
+                      </button>
+
+                      <button
+                        onClick={() => setIsMuted((m) => !m)}
+                        className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-medium ${borderClass} ${subtleBg}`}
+                      >
+                        {isMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                        {isMuted ? 'Muted' : 'Audio On'}
+                      </button>
+
+                      <button
+                        onClick={() => setCommentDrawerPostId(currentVideoPost.id)}
+                        className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-medium ${borderClass} ${subtleBg}`}
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        Comments ({currentVideoPost.comments?.length || 0})
+                      </button>
+                    </div>
+
+                    {/* Playback Speed Selector */}
+                    <div className="flex items-center gap-1">
+                      {[0.75, 1, 1.5, 2].map((spd) => (
+                        <button
+                          key={spd}
+                          onClick={() => setPlaybackSpeed(spd)}
+                          className={`rounded-lg px-2 py-1 text-xs font-semibold transition ${
+                            playbackSpeed === spd ? accentBtn : `${subtleBg} ${mutedText}`
+                          }`}
+                        >
+                          {spd}x
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              {/* Feed Items or Skeleton States */}
+              {isLoadingFeed ? (
+                <div className="space-y-4">
+                  {[1, 2, 3].map((n) => (
+                    <div key={n} className={`animate-pulse rounded-2xl border p-5 space-y-3 ${cardBg}`}>
+                      <div className="flex items-center gap-3">
+                        <div className={`h-10 w-10 rounded-full ${subtleBg}`} />
+                        <div className="space-y-1.5 flex-1">
+                          <div className={`h-3.5 w-36 rounded ${subtleBg}`} />
+                          <div className={`h-2.5 w-24 rounded ${subtleBg}`} />
+                        </div>
+                      </div>
+                      <div className={`h-5 w-3/4 rounded ${subtleBg}`} />
+                      <div className={`h-24 w-full rounded-xl ${subtleBg}`} />
+                    </div>
+                  ))}
+                </div>
+              ) : filteredPosts.length === 0 ? (
+                <div className={`rounded-2xl border p-10 text-center ${cardBg}`}>
+                  <p className="font-serif text-lg font-semibold">No matching stories in this view</p>
+                  <p className={`mt-1 text-sm ${mutedText}`}>
+                    Try clearing your search or switching back to For You.
+                  </p>
+                  <button
+                    onClick={() => {
+                      setFeedTab('for-you');
+                      setSelectedTag(null);
+                      setSearchQuery('');
+                    }}
+                    className={`mt-4 rounded-full px-4 py-2 text-xs font-semibold ${accentBtn}`}
+                  >
+                    Reset Filters
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  {filteredPosts.map((post) => {
+                    const author = getCreator(post.authorId);
+                    const isLiked = likedIds.has(post.id);
+                    const isBookmarked = bookmarkedIds.has(post.id);
+                    const isReposted = repostedIds.has(post.id);
+                    const isFollowing = followingIds.has(author.id);
+                    const unlocked = isPostUnlocked(post);
+
+                    return (
+                      <article
+                        key={post.id}
+                        className={`rounded-2xl border p-5 transition ${cardBg}`}
+                      >
+                        {/* Author Header */}
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-center gap-3">
+                            <img
+                              src={author.avatar}
+                              alt={author.name}
+                              className="h-10 w-10 rounded-full object-cover"
+                            />
+                            <div>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-sm font-bold">{author.name}</span>
+                                {author.verified && (
+                                  <CheckCircle2 className={`h-3.5 w-3.5 ${accentText}`} />
+                                )}
+                                <span className={`text-xs ${mutedText}`}>{author.handle}</span>
+                                <span className={`text-xs ${mutedText}`}>· {post.publishedAt}</span>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-2 text-xs">
+                                <span className={mutedText}>{author.role}</span>
+                                <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${subtleBg}`}>
+                                  <Clock className="h-3 w-3" />
+                                  {estimateReadingTime(post)}
+                                </span>
+                                {post.isPaywalled && (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-500">
+                                    {unlocked ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
+                                    {unlocked ? 'Unlocked' : `Subscriber / $${post.unlockPrice}`}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          <button
+                            onClick={() => toggleFollow(author.id)}
+                            className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                              isFollowing
+                                ? `${borderClass} ${subtleBg}`
+                                : `${borderClass} hover:border-[#E04F26]`
+                            }`}
+                          >
+                            {isFollowing ? 'Following' : 'Follow'}
+                          </button>
+                        </div>
+
+                        {/* Content Body by Type */}
+                        {post.type === 'longform' && (
+                          <div className="mt-4 space-y-3">
+                            {post.coverImage && (
+                              <div
+                                onClick={() => setActiveReaderPostId(post.id)}
+                                className="cursor-pointer overflow-hidden rounded-xl"
+                              >
+                                <img
+                                  src={post.coverImage}
+                                  alt={post.title}
+                                  className="h-52 w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+                                />
+                              </div>
+                            )}
+                            <h2
+                              onClick={() => setActiveReaderPostId(post.id)}
+                              className="cursor-pointer font-serif text-xl font-bold leading-snug sm:text-2xl hover:opacity-85"
+                            >
+                              {post.title}
+                            </h2>
+                            <p className={`text-sm leading-relaxed ${mutedText}`}>
+                              {post.subtitle}
+                            </p>
+
+                            <div className={`rounded-xl border-l-4 p-3.5 text-sm leading-relaxed ${
+                              isDark ? 'border-amber-500 bg-[#191C24]' : 'border-[#E04F26] bg-[#FAF8F5]'
+                            }`}>
+                              <p>{post.previewExcerpt}</p>
+                              {!unlocked ? (
+                                <div className="mt-3 flex flex-wrap items-center gap-2">
+                                  <button
+                                    onClick={() =>
+                                      openMonetizeModal({
+                                        mode: 'unlock',
+                                        creatorId: author.id,
+                                        postId: post.id,
+                                        amount: post.unlockPrice || 3
+                                      })
+                                    }
+                                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ${accentBtn}`}
+                                  >
+                                    <Lock className="h-3.5 w-3.5" />
+                                    Unlock Essay (${post.unlockPrice || 3})
+                                  </button>
+                                  <button
+                                    onClick={() =>
+                                      openMonetizeModal({
+                                        mode: 'subscribe',
+                                        creatorId: author.id,
+                                        postId: post.id
+                                      })
+                                    }
+                                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${borderClass} ${subtleBg}`}
+                                  >
+                                    Subscribe (${author.monthlyPrice}/mo)
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  onClick={() => setActiveReaderPostId(post.id)}
+                                  className={`mt-2.5 inline-flex items-center gap-1 text-xs font-bold ${accentText}`}
+                                >
+                                  Read Full Essay with TOC & Code <ChevronRight className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        )}
+
+                        {post.type === 'video' && (
+                          <div className="mt-4 space-y-2.5">
+                            <h3 className="font-serif text-lg font-bold">{post.title}</h3>
+                            <p className={`text-sm ${mutedText}`}>{post.subtitle}</p>
+                            <div
+                              onClick={() => {
+                                setActiveVideoId(post.id);
+                                setFeedTab('video');
+                                setIsPlaying(true);
+                              }}
+                              className="group relative cursor-pointer overflow-hidden rounded-xl bg-black"
+                            >
+                              <img
+                                src={post.coverImage}
+                                alt={post.title}
+                                className="h-64 w-full object-cover opacity-90 transition group-hover:scale-[1.02]"
+                              />
+                              <div className="absolute inset-0 flex items-center justify-center bg-black/25">
+                                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/75 text-white">
+                                  <Play className="h-5 w-5 fill-current ml-0.5" />
+                                </span>
+                              </div>
+                              <span className="absolute bottom-3 right-3 rounded-md bg-black/75 px-2 py-0.5 text-xs font-semibold text-white">
+                                {post.videoDurationSec}s Clip
+                              </span>
+                            </div>
+                          </div>
+                        )}
+
+                        {post.type === 'micro' && (
+                          <div className="mt-3.5">
+                            <p className="text-[15px] leading-relaxed whitespace-pre-line">
+                              {post.body}
+                            </p>
+                          </div>
+                        )}
+
+                        {/* Topic Tags */}
+                        {post.tags?.length > 0 && (
+                          <div className="mt-3.5 flex flex-wrap gap-1.5">
+                            {post.tags.map((tag) => (
+                              <button
+                                key={tag}
+                                onClick={() => setSelectedTag(tag)}
+                                className={`rounded-full px-2.5 py-0.5 text-xs font-medium transition ${subtleBg} ${mutedText} hover:opacity-85`}
+                              >
+                                #{tag}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Optimistic Engagement Action Bar */}
+                        <div className={`mt-4 flex items-center justify-between border-t pt-3 text-xs ${borderClass}`}>
+                          <div className="flex items-center gap-4">
+                            <button
+                              onClick={() => toggleLike(post.id)}
+                              className={`inline-flex items-center gap-1.5 font-medium transition ${
+                                isLiked ? 'text-[#E04F26] font-semibold' : mutedText
+                              }`}
+                            >
+                              <Heart className={`h-4 w-4 ${isLiked ? 'fill-current' : ''}`} />
+                              {post.likes}
+                            </button>
+
+                            <button
+                              onClick={() => setCommentDrawerPostId(post.id)}
+                              className={`inline-flex items-center gap-1.5 font-medium transition ${mutedText} hover:opacity-80`}
+                            >
+                              <MessageCircle className="h-4 w-4" />
+                              {post.comments?.length || 0}
+                            </button>
+
+                            <button
+                              onClick={() => toggleRepost(post.id)}
+                              className={`inline-flex items-center gap-1.5 font-medium transition ${
+                                isReposted ? 'text-emerald-500 font-semibold' : mutedText
+                              }`}
+                            >
+                              <Repeat2 className="h-4 w-4" />
+                              {post.reposts}
+                            </button>
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            <button
+                              onClick={() =>
+                                openMonetizeModal({
+                                  mode: 'tip',
+                                  creatorId: author.id,
+                                  postId: post.id,
+                                  amount: 5
+                                })
+                              }
+                              className={`inline-flex items-center gap-1 font-semibold transition ${accentText} hover:opacity-80`}
+                            >
+                              <DollarSign className="h-3.5 w-3.5" />
+                              Tip
+                            </button>
+
+                            <button
+                              onClick={() => toggleBookmark(post.id)}
+                              aria-label="Bookmark post"
+                              className={`transition ${
+                                isBookmarked ? accentText : mutedText
+                              }`}
+                            >
+                              <Bookmark className={`h-4 w-4 ${isBookmarked ? 'fill-current' : ''}`} />
+                            </button>
+
+                            <button
+                              onClick={() => showToast('Canonical link copied to clipboard')}
+                              aria-label="Share post"
+                              className={`transition ${mutedText} hover:opacity-80`}
+                            >
+                              <Share2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
+
+          {/* LONGFORM RICH ESSAY STUDIO & LIVE PREVIEW */}
+          {activeNav === 'studio' && (
+            <section className={`rounded-2xl border p-5 space-y-4 ${cardBg}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3 ${borderClass}">
+                <div>
+                  <h2 className="font-serif text-xl font-bold">Longform Essay Studio</h2>
+                  <p className={`text-xs ${mutedText}`}>
+                    Use <code className="font-mono">## Heading</code> for automatic TOC anchors · {editorReadTime}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className={`inline-flex items-center gap-1 text-xs ${mutedText}`}>
+                    <Save className="h-3.5 w-3.5" />
+                    {saveStatus}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setEditorPreviewToggle((p) => !p)}
+                    className={`rounded-xl border px-3 py-1.5 text-xs font-semibold ${borderClass} ${subtleBg}`}
+                  >
+                    {editorPreviewToggle ? 'Edit Blocks' : 'Live Preview'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handlePublishLongform}
+                    className={`rounded-xl px-4 py-1.5 text-xs font-semibold ${accentBtn}`}
+                  >
+                    Publish Essay
+                  </button>
+                </div>
+              </div>
+
+              {!editorPreviewToggle ? (
+                <div className="space-y-3.5">
+                  <input
+                    type="text"
+                    value={editorTitle}
+                    onChange={(e) => setEditorTitle(e.target.value)}
+                    placeholder="Essay Headline..."
+                    className={`w-full rounded-xl border px-3.5 py-2.5 font-serif text-lg font-bold outline-none ${borderClass} ${subtleBg}`}
+                  />
+                  <input
+                    type="text"
+                    value={editorSubtitle}
+                    onChange={(e) => setEditorSubtitle(e.target.value)}
+                    placeholder="Subtitle or deck..."
+                    className={`w-full rounded-xl border px-3.5 py-2 text-sm outline-none ${borderClass} ${subtleBg}`}
+                  />
+                  <textarea
+                    rows={8}
+                    value={editorBody}
+                    onChange={(e) => setEditorBody(e.target.value)}
+                    placeholder="Write sections using ## Section Heading..."
+                    className={`w-full rounded-xl border p-3.5 text-sm leading-relaxed outline-none ${borderClass} ${subtleBg}`}
+                  />
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className={`mb-1 flex items-center gap-1 text-xs font-semibold ${mutedText}`}>
+                        <Quote className="h-3.5 w-3.5" /> Pull Quote Block
+                      </label>
+                      <input
+                        type="text"
+                        value={editorQuote}
+                        onChange={(e) => setEditorQuote(e.target.value)}
+                        className={`w-full rounded-xl border px-3 py-2 text-xs italic outline-none ${borderClass} ${subtleBg}`}
+                      />
+                    </div>
+                    <div className="flex items-end">
+                      <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold">
+                        <input
+                          type="checkbox"
+                          checked={editorPaywalled}
+                          onChange={(e) => setEditorPaywalled(e.target.checked)}
+                          className="h-4 w-4 accent-[#E04F26]"
+                        />
+                        Gate full essay behind Subscriber / $4 Unlock
+                      </label>
+                    </div>
+                  </div>
+                  <div>
+                    <label className={`mb-1 flex items-center gap-1 text-xs font-semibold ${mutedText}`}>
+                      <Code2 className="h-3.5 w-3.5" /> Technical Snippet Block
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={editorCode}
+                      onChange={(e) => setEditorCode(e.target.value)}
+                      className={`w-full rounded-xl border p-3 font-mono text-xs outline-none ${borderClass} ${subtleBg}`}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4 py-2">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className={`rounded-full px-2.5 py-0.5 font-semibold ${subtleBg} ${accentText}`}>
+                      LIVE ESSAY PREVIEW
+                    </span>
+                    <span className={mutedText}>{editorReadTime}</span>
+                  </div>
+                  <h1 className="font-serif text-2xl font-bold leading-tight">{editorTitle}</h1>
+                  <p className={`text-sm ${mutedText}`}>{editorSubtitle}</p>
+
+                  {/* Mini TOC */}
+                  {editorSectionsPreview.length > 0 && (
+                    <div className={`rounded-xl border p-3 ${borderClass} ${subtleBg}`}>
+                      <p className="mb-1.5 flex items-center gap-1 text-xs font-bold uppercase tracking-wider">
+                        <ListTree className="h-3.5 w-3.5" /> Table of Contents
+                      </p>
+                      <ul className="space-y-1 text-xs">
+                        {editorSectionsPreview.map((s) => (
+                          <li key={s.id} className={accentText}>
+                            • {s.heading}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {editorSectionsPreview.map((sec) => (
+                    <div key={sec.id} className="space-y-1.5">
+                      <h3 className="font-serif text-lg font-bold">{sec.heading}</h3>
+                      <p className="text-sm leading-relaxed">{sec.body}</p>
+                    </div>
+                  ))}
+
+                  {editorQuote && (
+                    <blockquote className={`border-l-4 pl-4 italic text-sm ${isDark ? 'border-amber-500' : 'border-[#E04F26]'}`}>
+                      {editorQuote}
+                    </blockquote>
+                  )}
+
+                  {editorCode && (
+                    <pre className={`overflow-x-auto rounded-xl p-3.5 font-mono text-xs ${isDark ? 'bg-[#0B0C0E]' : 'bg-[#141413] text-[#F3F4F6]'}`}>
+                      <code>{editorCode}</code>
+                    </pre>
+                  )}
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* NOTIFICATIONS CENTER */}
+          {activeNav === 'notifications' && (
+            <section className={`rounded-2xl border p-5 space-y-4 ${cardBg}`}>
+              <div className="flex items-center justify-between">
+                <h2 className="font-serif text-xl font-bold">Notifications & Activity</h2>
+                <button
+                  onClick={() =>
+                    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
+                  }
+                  className={`text-xs font-semibold ${accentText}`}
+                >
+                  Mark all read
+                </button>
+              </div>
+              <div className="divide-y divide-black/10 dark:divide-white/10">
+                {notifications.map((n) => (
+                  <div key={n.id} className="flex items-start justify-between gap-3 py-3.5">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        {n.unread && <span className="h-2 w-2 rounded-full bg-[#E04F26]" />}
+                        <p className="text-sm font-bold">{n.title}</p>
+                      </div>
+                      <p className={`mt-0.5 text-xs ${mutedText}`}>{n.detail}</p>
+                    </div>
+                    <span className={`shrink-0 text-xs ${mutedText}`}>{n.time}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* CREATOR MONETIZATION & IMMUTABLE LEDGER VIEW */}
+          {activeNav === 'wallet' && (
+            <section className={`rounded-2xl border p-5 space-y-5 ${cardBg}`}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-serif text-xl font-bold">Monetization & Ledger</h2>
+                  <p className={`text-xs ${mutedText}`}>
+                    Append-only transaction log with idempotency keys and 90/10 creator revenue split.
+                  </p>
+                </div>
+                <button
+                  onClick={() => {
+                    setWalletBalance((b) => Number((b + 50).toFixed(2)));
+                    setLedgerEntries((prev) => [
+                      {
+                        id: `tx-${Math.floor(1000 + Math.random() * 9000)}`,
+                        type: 'TOP_UP',
+                        counterparty: 'Patron Wallet Top-Up',
+                        amount: 50.0,
+                        status: 'SETTLED',
+                        timestamp: 'Just now',
+                        idempotencyKey: `idem_topup_${Date.now().toString(36)}`
+                      },
+                      ...prev
+                    ]);
+                    showToast('Added $50.00 to reader wallet');
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold ${accentBtn}`}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Top Up +$50
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className={`rounded-xl border p-3.5 ${borderClass} ${subtleBg}`}>
+                  <p className={`text-xs ${mutedText}`}>Available Balance</p>
+                  <p className="mt-1 font-serif text-2xl font-bold">${walletBalance.toFixed(2)}</p>
+                </div>
+                <div className={`rounded-xl border p-3.5 ${borderClass} ${subtleBg}`}>
+                  <p className={`text-xs ${mutedText}`}>Creator Net Accrued</p>
+                  <p className="mt-1 font-serif text-2xl font-bold">${creatorEarnings.toFixed(2)}</p>
+                </div>
+                <div className={`rounded-xl border p-3.5 ${borderClass} ${subtleBg}`}>
+                  <p className={`text-xs ${mutedText}`}>Active Subscriptions</p>
+                  <p className="mt-1 font-serif text-2xl font-bold">{subscribedCreatorIds.size}</p>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider">
+                  <History className="h-3.5 w-3.5" /> Ledger Entries
+                </h3>
+                <div className="divide-y divide-black/10 dark:divide-white/10">
+                  {ledgerEntries.map((row) => (
+                    <div
+                      key={row.id}
+                      className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs"
+                    >
+                      <div>
+                        <p className="font-semibold">{row.counterparty}</p>
+                        <p className={mutedText}>
+                          {row.id} · {row.timestamp} · <span className="font-mono">{row.idempotencyKey}</span>
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p
+                          className={`font-mono text-sm font-bold ${
+                            row.amount >= 0 ? 'text-emerald-500' : ''
+                          }`}
+                        >
+                          {row.amount >= 0 ? `+$${row.amount.toFixed(2)}` : `-$${Math.abs(row.amount).toFixed(2)}`}
+                        </p>
+                        <span className={`text-[10px] font-semibold uppercase ${mutedText}`}>
+                          {row.status}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+        </main>
+
+        {/* RIGHT COLUMN: Discovery, Trending Topics & Featured Creators (3 cols on lg) */}
+        <aside className="hidden lg:col-span-3 lg:block">
+          <div className="sticky top-24 space-y-4">
+            {/* Trending Topics */}
+            <div className={`rounded-2xl border p-4 ${cardBg}`}>
+              <div className="flex items-center gap-2">
+                <TrendingUp className={`h-4 w-4 ${accentText}`} />
+                <h3 className="text-xs font-bold uppercase tracking-wider">Curated Topics</h3>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {trendingTags.map((tag) => {
+                  const active = selectedTag === tag;
+                  return (
+                    <button
+                      key={tag}
+                      onClick={() => setSelectedTag(active ? null : tag)}
+                      className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                        active ? accentBtn : `${subtleBg} ${mutedText} hover:opacity-85`
+                      }`}
+                    >
+                      #{tag}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Featured Creators & Subscriptions */}
+            <div className={`rounded-2xl border p-4 space-y-3.5 ${cardBg}`}>
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-bold uppercase tracking-wider">Featured Creators</h3>
+                <Award className={`h-4 w-4 ${accentText}`} />
+              </div>
+
+              {CREATORS.map((creator) => {
+                const isSub = subscribedCreatorIds.has(creator.id);
+                return (
+                  <div key={creator.id} className="space-y-2 border-b pb-3 last:border-b-0 last:pb-0 border-black/10 dark:border-white/10">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <img
+                          src={creator.avatar}
+                          alt={creator.name}
+                          className="h-9 w-9 shrink-0 rounded-full object-cover"
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-bold">{creator.name}</p>
+                          <p className={`truncate text-[11px] ${mutedText}`}>
+                            {creator.subscribers} readers · ${creator.monthlyPrice}/mo
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() =>
+                          openMonetizeModal({
+                            mode: 'subscribe',
+                            creatorId: creator.id
+                          })
+                        }
+                        className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                          isSub
+                            ? 'bg-emerald-500/15 text-emerald-500'
+                            : accentBtn
+                        }`}
+                      >
+                        {isSub ? 'Subscribed' : 'Subscribe'}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      {/* MOBILE BOTTOM NAVIGATION BAR */}
+      <nav
+        className={`fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t py-2 backdrop-blur-md lg:hidden ${borderClass} ${
+          isDark ? 'bg-[#0B0C0E]/92' : 'bg-[#FAF8F5]/95'
+        }`}
+      >
+        {[
+          { id: 'feed', label: 'Feed', icon: Home, onClick: () => { setActiveNav('feed'); setFeedTab('for-you'); } },
+          { id: 'video', label: 'Video', icon: Video, onClick: () => { setActiveNav('feed'); setFeedTab('video'); } },
+          { id: 'studio', label: 'Write', icon: PenTool, onClick: () => setActiveNav('studio') },
+          { id: 'wallet', label: 'Ledger', icon: Wallet, onClick: () => setActiveNav('wallet') }
+        ].map((item) => {
+          const Icon = item.icon;
+          const active =
+            (item.id === 'video' && activeNav === 'feed' && feedTab === 'video') ||
+            (item.id === 'feed' && activeNav === 'feed' && feedTab !== 'video') ||
+            activeNav === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={item.onClick}
+              className={`flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-semibold ${
+                active ? accentText : mutedText
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              {item.label}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* FULL LONGFORM ESSAY READER MODAL WITH TOC ANCHORS */}
+      {activeReaderPost && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
+          <div
+            className={`max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border p-6 sm:p-8 ${cardBg}`}
+          >
+            <div className="flex items-center justify-between gap-2 border-b pb-4 ${borderClass}">
+              <div className="flex items-center gap-2 text-xs">
+                <span className={`font-semibold ${accentText}`}>
+                  {estimateReadingTime(activeReaderPost)}
+                </span>
+                <span className={mutedText}>·</span>
+                <span className={mutedText}>{getCreator(activeReaderPost.authorId).name}</span>
+              </div>
+              <button
+                onClick={() => setActiveReaderPostId(null)}
+                aria-label="Close essay reader"
+                className={`rounded-full border p-1.5 ${borderClass} ${subtleBg}`}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-5 space-y-5">
+              <h1 className="font-serif text-2xl font-bold leading-tight sm:text-3xl">
+                {activeReaderPost.title}
+              </h1>
+              <p className={`text-base leading-relaxed ${mutedText}`}>
+                {activeReaderPost.subtitle}
+              </p>
+
+              {/* Table of Contents */}
+              {activeReaderPost.sections?.length > 0 && (
+                <div className={`rounded-xl border p-4 ${borderClass} ${subtleBg}`}>
+                  <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider">
+                    <ListTree className="h-3.5 w-3.5" /> Table of Contents
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {activeReaderPost.sections.map((sec) => (
+                      <a
+                        key={sec.id}
+                        href={`#${sec.id}`}
+                        className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${borderClass} ${cardBg} hover:opacity-80`}
+                      >
+                        {sec.heading}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {!isPostUnlocked(activeReaderPost) ? (
+                <div className={`rounded-2xl border p-6 text-center space-y-3 ${borderClass} ${subtleBg}`}>
+                  <Lock className={`mx-auto h-6 w-6 ${accentText}`} />
+                  <h3 className="font-serif text-lg font-bold">This essay is subscriber-gated</h3>
+                  <p className={`mx-auto max-w-md text-xs leading-relaxed ${mutedText}`}>
+                    {activeReaderPost.previewExcerpt}
+                  </p>
+                  <div className="flex justify-center gap-2 pt-1">
+                    <button
+                      onClick={() =>
+                        openMonetizeModal({
+                          mode: 'unlock',
+                          creatorId: activeReaderPost.authorId,
+                          postId: activeReaderPost.id,
+                          amount: activeReaderPost.unlockPrice || 3
+                        })
+                      }
+                      className={`rounded-xl px-4 py-2 text-xs font-semibold ${accentBtn}`}
+                    >
+                      Unlock for ${activeReaderPost.unlockPrice || 3}
+                    </button>
+                    <button
+                      onClick={() =>
+                        openMonetizeModal({
+                          mode: 'subscribe',
+                          creatorId: activeReaderPost.authorId,
+                          postId: activeReaderPost.id
+                        })
+                      }
+                      className={`rounded-xl border px-4 py-2 text-xs font-semibold ${borderClass} ${cardBg}`}
+                    >
+                      Subscribe to Author
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {(activeReaderPost.sections || []).map((sec) => (
+                    <section key={sec.id} id={sec.id} className="space-y-2 scroll-mt-6">
+                      <h2 className="font-serif text-xl font-bold">{sec.heading}</h2>
+                      <p className="text-[15px] leading-8">{sec.body}</p>
+                    </section>
+                  ))}
+
+                  {activeReaderPost.quote && (
+                    <blockquote
+                      className={`rounded-xl border-l-4 p-4 font-serif text-base italic ${
+                        isDark ? 'border-amber-500 bg-[#191C24]' : 'border-[#E04F26] bg-[#FAF8F5]'
+                      }`}
+                    >
+                      {activeReaderPost.quote}
+                    </blockquote>
+                  )}
+
+                  {activeReaderPost.codeSnippet && (
+                    <pre
+                      className={`overflow-x-auto rounded-xl p-4 font-mono text-xs leading-relaxed ${
+                        isDark ? 'bg-[#0B0C0E]' : 'bg-[#141413] text-[#F3F4F6]'
+                      }`}
+                    >
+                      <code>{activeReaderPost.codeSnippet}</code>
+                    </pre>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* COMMENT DRAWER FOR POSTS & LIVE VIDEO */}
+      {commentDrawerPost && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-xs">
+          <div className={`flex h-full w-full max-w-md flex-col border-l p-5 ${borderClass} ${cardBg}`}>
+            <div className="flex items-center justify-between border-b pb-3 ${borderClass}">
+              <div>
+                <h3 className="font-serif text-base font-bold">Discussion Thread</h3>
+                <p className={`text-xs truncate max-w-[260px] ${mutedText}`}>
+                  {commentDrawerPost.title || commentDrawerPost.body}
+                </p>
+              </div>
+              <button
+                onClick={() => setCommentDrawerPostId(null)}
+                aria-label="Close comments"
+                className={`rounded-full border p-1.5 ${borderClass} ${subtleBg}`}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-4 overflow-y-auto py-4">
+              {(commentDrawerPost.comments || []).length === 0 ? (
+                <p className={`text-center text-xs py-10 ${mutedText}`}>
+                  No comments yet. Start the conversation below.
+                </p>
+              ) : (
+                commentDrawerPost.comments.map((cm) => (
+                  <div key={cm.id} className="space-y-2">
+                    <div className={`rounded-xl border p-3 text-xs ${borderClass} ${subtleBg}`}>
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold">{cm.author}</span>
+                        <span className={mutedText}>{cm.time}</span>
+                      </div>
+                      <p className="mt-1.5 leading-relaxed">{cm.text}</p>
+                    </div>
+                    {(cm.replies || []).map((rep) => (
+                      <div
+                        key={rep.id}
+                        className={`ml-5 rounded-xl border p-2.5 text-xs ${borderClass}`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="font-semibold">{rep.author}</span>
+                          <span className={mutedText}>{rep.time}</span>
+                        </div>
+                        <p className="mt-1 leading-relaxed">{rep.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                ))
+              )}
+            </div>
+
+            <form onSubmit={handleAddComment} className="flex gap-2 border-t pt-3 ${borderClass}">
+              <input
+                type="text"
+                value={commentDraft}
+                onChange={(e) => setCommentDraft(e.target.value)}
+                placeholder="Write a thoughtful reply..."
+                className={`flex-1 rounded-xl border px-3 py-2 text-xs outline-none ${borderClass} ${subtleBg}`}
+              />
+              <button
+                type="submit"
+                disabled={!commentDraft.trim()}
+                className={`rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-40 ${accentBtn}`}
+              >
+                Reply
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* CREATOR MONETIZATION MODAL (SUBSCRIBE / UNLOCK / TIP) */}
+      {monetizeModal.open && (() => {
+        const creator = getCreator(monetizeModal.creatorId);
+        const targetPost = posts.find((p) => p.id === monetizeModal.postId);
+        const finalPrice =
+          monetizeModal.mode === 'subscribe'
+            ? monetizeModal.billingCycle === 'annual'
+              ? creator.annualPrice
+              : creator.monthlyPrice
+            : monetizeModal.mode === 'unlock'
+              ? targetPost?.unlockPrice || 3
+              : Number(monetizeModal.amount) || 5;
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
+            <div className={`w-full max-w-md rounded-2xl border p-6 space-y-4 ${cardBg}`}>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <img
+                    src={creator.avatar}
+                    alt={creator.name}
+                    className="h-10 w-10 rounded-full object-cover"
+                  />
+                  <div>
+                    <h3 className="font-serif text-base font-bold">
+                      {monetizeModal.mode === 'subscribe' && `Subscribe to ${creator.name}`}
+                      {monetizeModal.mode === 'unlock' && `Unlock Full Essay`}
+                      {monetizeModal.mode === 'tip' && `Tip ${creator.name}`}
+                    </h3>
+                    <p className={`text-xs ${mutedText}`}>{creator.handle}</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setMonetizeModal((m) => ({ ...m, open: false }))}
+                  className={`rounded-full border p-1.5 ${borderClass} ${subtleBg}`}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {monetizeModal.mode === 'subscribe' && (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setMonetizeModal((m) => ({ ...m, billingCycle: 'monthly' }))}
+                      className={`rounded-xl border p-3 text-left text-xs ${
+                        monetizeModal.billingCycle === 'monthly'
+                          ? 'border-[#E04F26] ring-1 ring-[#E04F26]'
+                          : borderClass
+                      }`}
+                    >
+                      <p className="font-bold">Monthly</p>
+                      <p className={`mt-0.5 ${mutedText}`}>${creator.monthlyPrice} / month</p>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMonetizeModal((m) => ({ ...m, billingCycle: 'annual' }))}
+                      className={`rounded-xl border p-3 text-left text-xs ${
+                        monetizeModal.billingCycle === 'annual'
+                          ? 'border-[#E04F26] ring-1 ring-[#E04F26]'
+                          : borderClass
+                      }`}
+                    >
+                      <p className="font-bold">Annual (Save ~20%)</p>
+                      <p className={`mt-0.5 ${mutedText}`}>${creator.annualPrice} / year</p>
+                    </button>
+                  </div>
+                  <ul className={`space-y-1.5 rounded-xl p-3 text-xs ${subtleBg}`}>
+                    {creator.tierPerks.map((perk) => (
+                      <li key={perk} className="flex items-center gap-2">
+                        <Check className={`h-3.5 w-3.5 ${accentText}`} />
+                        {perk}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {monetizeModal.mode === 'tip' && (
+                <div className="space-y-2.5">
+                  <label className={`block text-xs font-semibold ${mutedText}`}>
+                    Select Patronage Amount
+                  </label>
+                  <div className="grid grid-cols-4 gap-2">
+                    {[3, 5, 10, 25].map((amt) => (
+                      <button
+                        key={amt}
+                        type="button"
+                        onClick={() => setMonetizeModal((m) => ({ ...m, amount: amt }))}
+                        className={`rounded-xl border py-2 text-xs font-bold transition ${
+                          Number(monetizeModal.amount) === amt ? accentBtn : `${borderClass} ${subtleBg}`
+                        }`}
+                      >
+                        ${amt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {monetizeModal.mode === 'unlock' && targetPost && (
+                <div className={`rounded-xl border p-3 text-xs ${borderClass} ${subtleBg}`}>
+                  <p className="font-bold">{targetPost.title}</p>
+                  <p className={`mt-1 ${mutedText}`}>
+                    One-time reader unlock grants permanent access to full text, TOC, and code blocks.
+                  </p>
+                </div>
+              )}
+
+              <div className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs ${borderClass} ${subtleBg}`}>
+                <span className={mutedText}>Wallet balance: ${walletBalance.toFixed(2)}</span>
+                <span className="font-mono text-sm font-bold">Total: ${finalPrice.toFixed(2)}</span>
+              </div>
+
+              <button
+                onClick={handleConfirmMonetization}
+                className={`w-full rounded-xl py-2.5 text-xs font-bold transition ${accentBtn}`}
+              >
+                Confirm & Record in Ledger (${finalPrice.toFixed(2)})
+              </button>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* FLOATING TOAST FEEDBACK */}
+      {toastMessage && (
+        <div
+          className={`fixed bottom-20 right-4 z-50 flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold shadow-lg lg:bottom-6 ${borderClass} ${
+            isDark ? 'bg-[#191C24] text-white' : 'bg-[#141413] text-[#FAF8F5]'
+          }`}
+        >
+          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+    </div>
+  );
+}
