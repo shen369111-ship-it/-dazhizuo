@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   BookOpen,
   Flame,
@@ -21,21 +21,18 @@ import {
   CheckCircle2,
   Clock,
   ChevronRight,
-  ChevronLeft,
   Play,
   Pause,
   Volume2,
   VolumeX,
   Maximize2,
   Minimize2,
-  SlidersHorizontal,
   Send,
   X,
   Plus,
   TrendingUp,
   Award,
   ShieldCheck,
-  ArrowUpRight,
   ListTree,
   Code2,
   Quote,
@@ -43,96 +40,83 @@ import {
   EyeOff,
   Save,
   Home,
-  Compass,
-  User,
-  CreditCard,
   DollarSign,
   History,
   Check,
-  AlertCircle,
   Smartphone,
-  Monitor,
-  SkipForward,
-  SkipBack
+  Monitor
 } from 'lucide-react';
 
 /**
  * ============================================================================
- * FOLIO // STREAM — PRODUCTION-CRAFT MULTI-MODAL SOCIAL & PUBLISHING PLATFORM
+ * FOLIO // STREAM — 生产级多模态长短文与视频社交平台（中文版）
  * ============================================================================
- * Architectural Highlights:
- * - Seamless Editorial Light Mode (#FAF8F5 paper, #141413 ink, #E04F26 vermilion)
- *   & Immersive Dark Mode (#0B0C0E obsidian, #F3F4F6 ink, #F59E0B amber).
- * - Responsive 3-column desktop layout (Left Nav & Studio Action, Center Feed
- *   & Multi-Modal Experiences, Right Discovery & Monetization/Ledger Panel) +
- *   Mobile bottom navigation bar & full-screen video experience.
- * - Longform Essay Reader & Editor: Live Markdown/rich block editor, automatic
- *   reading time & TOC anchor extraction, code/quote styling, paywall preview
- *   toggle, and debounced draft autosave status indicator.
- * - Short-form Video Stream: Interactive simulation + HTML5/canvas-free smooth
- *   media player with aspect ratio toggle (9:16 vertical / 16:9 cinema),
- *   play/pause, mute/unmute, speed (0.75x - 2x), scrubbing, keyboard shortcuts,
- *   full-screen toggle, and slide-over live comments drawer.
- * - Micro-post composer, optimistic likes/bookmarks/reposts/follows, nested
- *   comments, notifications drawer, and Creator Monetization & Ledger modal
- *   (tiered subscriptions, paywall unlocking, instant tipping with ledger entry).
+ * 核心能力与交互特性：
+ * - 纸感编辑浅色模式（#FAF8F5）与深色沉浸模式（#0B0C0E）无缝切换。
+ * - 响应式桌面端三栏布局（左侧导航与钱包概览、中央流/工作室/账本、右侧话题与创作者）
+ *   以及移动端底部导航栏。
+ * - 长文阅读器与编辑器：支持目录锚点（TOC）、阅读时长估算、付费墙与试读预览、
+ *   引用卡片、代码块以及草稿自动保存状态提示。
+ * - 视频流播放器：支持 9:16 竖屏与 16:9 横屏切换、播放/暂停、静音、倍速（0.75x-2x）、
+ *   进度条拖拽、全屏切换、快捷键控制（空格/M/左右方向键）与侧边评论抽屉。
+ * - 商业化与不可篡改账本：支持单篇解锁、创作者包月/包年订阅、打赏与钱包余额/流水联动。
  * ============================================================================
  */
 
-// --- TYPES & INITIAL DATA ---
+// --- 创作者与初始内容数据 ---
 
 const CREATORS = [
   {
     id: 'c-1',
-    name: 'Elena Rostova',
-    handle: '@elena.systems',
-    role: 'Distributed Systems Architect',
+    name: '林思远',
+    handle: '@lin.systems',
+    role: '分布式系统架构师',
     avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&h=160&fit=crop&q=80',
     verified: true,
     subscribers: '18.4K',
-    monthlyPrice: 9,
-    annualPrice: 84,
-    bio: 'Writing essays on consensus protocols, storage engines, and calm software craft.',
-    tierPerks: ['Full paywalled deep-dives', 'Architecture diagrams source', 'Monthly office hours Q&A']
+    monthlyPrice: 28,
+    annualPrice: 268,
+    bio: '专注共识协议、存储引擎与低心智负担的高可靠系统架构写作。',
+    tierPerks: ['解锁全部付费深度长文', '附带架构图源文件', '每月线上架构答疑专场']
   },
   {
     id: 'c-2',
-    name: 'Kenji Takahashi',
+    name: '高桥健二',
     handle: '@kenji.frames',
-    role: 'Visual Essayist & Cinematographer',
+    role: '视觉随笔作者与摄影指导',
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&h=160&fit=crop&q=80',
     verified: true,
     subscribers: '42.1K',
-    monthlyPrice: 7,
-    annualPrice: 65,
-    bio: 'Exploring Tokyo night architecture, anamorphic lenses, and visual pacing.',
-    tierPerks: ['Uncompressed LUTs & presets', '4K behind-the-scenes cuts', 'Subscriber field notes']
+    monthlyPrice: 19,
+    annualPrice: 188,
+    bio: '记录东京夜色建筑、变形宽银幕镜头美学与剪辑节奏。',
+    tierPerks: ['调色预设与 LUT 包', '4K 幕后花絮与分镜解析', '订阅会员专属手记']
   },
   {
     id: 'c-3',
-    name: 'Maya Lin-Kerr',
-    handle: '@mayalinker',
-    role: 'Product Economist & Essayist',
+    name: '周婉宁',
+    handle: '@wanning.econ',
+    role: '产品经济学家与专栏作者',
     avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=160&h=160&fit=crop&q=80',
     verified: true,
     subscribers: '12.9K',
-    monthlyPrice: 8,
-    annualPrice: 72,
-    bio: 'Marketplace liquidity, creator economies, and attention-resistant interfaces.',
-    tierPerks: ['Weekly economic teardowns', 'Spreadsheet models', 'Subscriber-only salon']
+    monthlyPrice: 25,
+    annualPrice: 238,
+    bio: '剖析双边市场流动性、创作者经济模型与克制型交互设计。',
+    tierPerks: ['每周商业模型拆解', '可复用测算模板', '会员私享交流沙龙']
   },
   {
     id: 'c-4',
-    name: 'Marcus Vance',
-    handle: '@mvance.field',
-    role: 'Industrial Designer',
+    name: '陆嘉明',
+    handle: '@jiaming.craft',
+    role: '工业设计师',
     avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&h=160&fit=crop&q=80',
     verified: false,
     subscribers: '6.3K',
-    monthlyPrice: 5,
-    annualPrice: 48,
-    bio: 'Tactile hardware, acoustic instruments, and Swiss editorial grids.',
-    tierPerks: ['CAD & industrial sketches', 'Material notes', 'Early prototype logs']
+    monthlyPrice: 15,
+    annualPrice: 148,
+    bio: '探索实体交互旋钮、声学结构与瑞士网格编辑美学。',
+    tierPerks: ['结构草图与材质笔记', '打样实拍日志', '早期原型体验资格']
   }
 ];
 
@@ -141,60 +125,61 @@ const INITIAL_POSTS = [
     id: 'p-101',
     type: 'longform',
     authorId: 'c-1',
-    title: 'Why Calm Distributed Systems Outlast Heroic Oncall Culture',
-    subtitle: 'Idempotency keys, bounded queues, and boring observability primitives that keep multi-region ledgers honest at 3 AM.',
+    title: '为什么克制的分布式系统比“救火式值班”更长久',
+    subtitle: '幂等键、有界队列与平实可观测性原语：如何在凌晨三点的网络抖动中守住多活账本的一致性。',
     coverImage: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&h=640&fit=crop&q=80',
-    publishedAt: '2h ago',
-    tags: ['distributed-systems', 'architecture', 'reliability'],
+    publishedAt: '2 小时前',
+    tags: ['分布式系统', '系统架构', '高可用'],
     likes: 412,
     bookmarks: 189,
     reposts: 64,
     isPaywalled: true,
-    unlockPrice: 4,
+    unlockPrice: 12,
     previewExcerpt:
-      'Every high-throughput financial and social ledger eventually confronts partial network partitions. Heroic retries without idempotency turn transient blips into duplicate charges and phantom state mutations.',
+      '任何高并发的交易与社交账本最终都会遭遇局部网络分区。缺少幂等保护的盲目重试，会把短暂超时变成重复扣款与错乱状态。',
     sections: [
       {
         id: 'sec-1',
-        heading: '1. The Illusion of Exactly-Once Delivery',
-        body: 'Across WAN links, acknowledgments can get lost even when state transitions succeed. Treating delivery semantics as at-least-once and enforcing deterministic idempotency keys at the storage boundary eliminates whole classes of subtle race conditions.'
+        heading: '一、跨网络“恰好一次”语义的幻觉',
+        body: '在广域网通信中，状态变更可能已经落库但确认回执丢失。将投递语义按“至少一次”建模，并在存储边界强制校验幂等键，可以从根源上消除大量隐蔽的并发竞态。'
       },
       {
         id: 'sec-2',
-        heading: '2. Backpressure Before Cascading Collapse',
-        body: 'Unbounded queues mask overload until tail latency spikes across every downstream service. Explicit token buckets, queue age budgets, and fast shed policies protect core read/write paths when traffic surges tenfold.'
+        heading: '二、在雪崩前建立背压与快速失败',
+        body: '无界队列会在尾延迟飙升前掩盖过载迹象。通过显式令牌桶、队列等待时间预算与过载快速拒绝，可以在流量突增十倍时保住核心读写链路。'
       },
       {
         id: 'sec-3',
-        heading: '3. Immutable Ledger Entries & Reconciliation',
-        body: 'Mutable balance columns lie when bugs happen. Append-only double-entry ledger records paired with periodic invariant checks give engineers forensic clarity and trustworthy balance sheets.'
+        heading: '三、只追加账本流水与对账闭环',
+        body: '直接覆盖可变余额字段在出现异常时难以追溯。采用双记账不可变流水配合定时不变量巡检，能让排障具备法医级可追溯性与财务可信度。'
       }
     ],
     codeSnippet: `export async function applyLedgerTransfer(
   db: LedgerTx,
   input: { idempotencyKey: string; fromAccount: string; toAccount: string; amountCents: number }
 ) {
+  // 幂等校验：若已处理过相同幂等键，直接返回历史结果，防止重复记账
   const existing = await db.findEntryByIdempotencyKey(input.idempotencyKey);
   if (existing) return { status: 'IDEMPOTENT_REPLAY', entry: existing };
 
   if (input.amountCents <= 0) throw new Error('INVALID_AMOUNT');
   return db.insertBalancedPair(input);
 }`,
-    quote: '“Reliability is not the absence of failure; it is designing boundaries where failure stays local, observable, and cheap to recover.”',
+    quote: '“真正的可靠性不是永不出错，而是把故障边界收束在局部、可观测且可低成本恢复的范围内。”',
     comments: [
       {
         id: 'cm-1',
-        author: 'Maya Lin-Kerr',
-        handle: '@mayalinker',
-        time: '1h ago',
-        text: 'Idempotency keys at the payment webhook boundary saved our payout pipeline during a regional queue backlog.',
+        author: '周婉宁',
+        handle: '@wanning.econ',
+        time: '1 小时前',
+        text: '在支付回调边界加上幂等键，帮我们在队列积压时避开了好几次重复入账。',
         replies: [
           {
             id: 'cm-1a',
-            author: 'Elena Rostova',
-            handle: '@elena.systems',
-            time: '42m ago',
-            text: 'Exactly—especially when providers retry 502s after committing internally.'
+            author: '林思远',
+            handle: '@lin.systems',
+            time: '42 分钟前',
+            text: '没错，尤其是上游网关在内部提交后返回 502 触发自动重试的场景。'
           }
         ]
       }
@@ -204,29 +189,24 @@ const INITIAL_POSTS = [
     id: 'p-102',
     type: 'video',
     authorId: 'c-2',
-    title: 'Shinjuku Rain & Anamorphic Light Study (1.33x Desqueeze)',
-    subtitle: 'Handheld street framing, sodium vapor reflections, and pacing edits at 24fps.',
+    title: '新宿雨夜与变形宽银幕光影研究（1.33x 还原）',
+    subtitle: '手持街拍构图、暖色钠灯倒影与 24fps 剪辑呼吸感控制。',
     coverImage: 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?w=900&h=1200&fit=crop&q=80',
     videoDurationSec: 48,
-    publishedAt: '4h ago',
-    tags: ['cinematography', 'tokyo', 'visual-essay'],
+    publishedAt: '4 小时前',
+    tags: ['影像创作', '东京', '视觉随笔'],
     likes: 1280,
     bookmarks: 534,
     reposts: 142,
     isPaywalled: false,
     unlockPrice: 0,
-    chapters: [
-      { time: 0, label: 'Wet Asphalt Reflections' },
-      { time: 16, label: 'Station Stairwell Pacing' },
-      { time: 32, label: 'Neon & Shadow Contrast' }
-    ],
     comments: [
       {
         id: 'cm-2',
-        author: 'Marcus Vance',
-        handle: '@mvance.field',
-        time: '3h ago',
-        text: 'The way highlights roll off on wet stone without crushing shadow detail is remarkably clean.',
+        author: '陆嘉明',
+        handle: '@jiaming.craft',
+        time: '3 小时前',
+        text: '湿润石板路上的高光过渡非常柔和，暗部层次也保留得很干净。',
         replies: []
       }
     ]
@@ -237,9 +217,9 @@ const INITIAL_POSTS = [
     authorId: 'c-3',
     title: '',
     subtitle: '',
-    publishedAt: '35m ago',
-    tags: ['creator-economy', 'product-craft'],
-    body: 'The best subscription publications do not manufacture daily urgency. They earn recurring trust by publishing fewer, denser pieces with clear intellectual provenance and zero algorithmic rage-bait.',
+    publishedAt: '35 分钟前',
+    tags: ['创作者经济', '产品打磨'],
+    body: '真正能沉淀长期订阅的专栏，往往不靠制造廉价焦虑追逐日更，而是用更低的噪声、更清晰的论证出处和零情绪煽动，换取读者持续的信任。',
     likes: 264,
     bookmarks: 91,
     reposts: 38,
@@ -248,10 +228,10 @@ const INITIAL_POSTS = [
     comments: [
       {
         id: 'cm-3',
-        author: 'Elena Rostova',
-        handle: '@elena.systems',
-        time: '18m ago',
-        text: 'Signal-to-noise ratio is the real retention moat.',
+        author: '林思远',
+        handle: '@lin.systems',
+        time: '18 分钟前',
+        text: '信噪比才是内容产品最难复制的留存护城河。',
         replies: []
       }
     ]
@@ -260,31 +240,31 @@ const INITIAL_POSTS = [
     id: 'p-104',
     type: 'longform',
     authorId: 'c-3',
-    title: 'Designing Paywalls That Respect Reader Curiosity',
-    subtitle: 'Why abrupt hard gates break flow—and how generous framing, metered previews, and supporter tiers convert genuine readers.',
+    title: '尊重读者好奇心的付费墙设计',
+    subtitle: '为什么生硬的“半截拦路”会破坏阅读心流？如何用充分试读、单篇解锁与会员体系自然转化。',
     coverImage: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?w=1200&h=640&fit=crop&q=80',
-    publishedAt: '1d ago',
-    tags: ['monetization', 'publishing', 'ux'],
+    publishedAt: '1 天前',
+    tags: ['商业变现', '内容出版', '用户体验'],
     likes: 695,
     bookmarks: 312,
     reposts: 88,
     isPaywalled: true,
-    unlockPrice: 3,
+    unlockPrice: 9,
     previewExcerpt:
-      'Readers rarely resent paying for craftsmanship; they resent feeling ambushed mid-thought without context. A well-calibrated preview proves thesis clarity before asking for patronage.',
+      '读者很少反感为扎实的手艺付费，他们反感的是在没有建立语境前被打断。一段诚恳的开篇试读能先证明观点含金量，再发出支持邀请。',
     sections: [
       {
         id: 'sec-201',
-        heading: '1. Thesis First, Paywall After Proof',
-        body: 'When the opening paragraphs establish empirical framing and clear structure, unlocking an essay feels like turning the page of an annotated monograph rather than hitting a tollbooth.'
+        heading: '一、先立论证骨架，再设付费节点',
+        body: '当开头几段已经交代了分析框架与核心判断时，解锁全文更像是翻开一本带批注的专题册，而不是在路口突然遇到收费站。'
       },
       {
         id: 'sec-202',
-        heading: '2. Stacking Membership & Single-Issue Unlock',
-        body: 'Not every first-time reader is ready for an annual subscription. Offering a low-friction single-essay unlock alongside a clear membership path captures high-intent readers immediately.'
+        heading: '二、单篇解锁与订阅会员双轨并行',
+        body: '初次接触作者的读者未必立刻决定包年。提供低门槛单篇解锁与清晰会员权益，能第一时间接住高意愿付费阅读。'
       }
     ],
-    codeSnippet: `// Entitlement check: subscriber OR unlocked post OR author
+    codeSnippet: `// 权益校验：订阅会员、已单篇解锁或作者本人均可阅读全文
 export function canReadFullPost(userId: string, post: Post, entitlements: Entitlements) {
   if (!post.isPaywalled) return true;
   if (post.authorId === userId) return true;
@@ -293,29 +273,24 @@ export function canReadFullPost(userId: string, post: Post, entitlements: Entitl
     entitlements.unlockedPostIds.has(post.id)
   );
 }`,
-    quote: '“Patronage scales when readers feel like co-conspirators in an ongoing body of work.”',
+    quote: '“当读者觉得自己是创作旅程的同行者时，赞助与订阅就会变得自然。”',
     comments: []
   },
   {
     id: 'p-105',
     type: 'video',
     authorId: 'c-4',
-    title: 'Braun-Inspired Tactile Detent Dial Prototype',
-    subtitle: 'Testing magnetic detent torque, anodized aluminum chamfering, and subtle acoustic feedback.',
+    title: '致敬经典工业设计的磁吸刻度旋钮原型',
+    subtitle: '测试阻尼扭矩、阳极氧化铝倒角与清脆的机械确认音。',
     coverImage: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=900&h=1200&fit=crop&q=80',
     videoDurationSec: 34,
-    publishedAt: '6h ago',
-    tags: ['industrial-design', 'hardware', 'craft'],
+    publishedAt: '6 小时前',
+    tags: ['工业设计', '硬件原型', '器物美学'],
     likes: 842,
     bookmarks: 276,
     reposts: 59,
     isPaywalled: false,
     unlockPrice: 0,
-    chapters: [
-      { time: 0, label: '12-Step Detent Feel' },
-      { time: 14, label: 'Micro-Bevel Lighting' },
-      { time: 25, label: 'Acoustic Click Test' }
-    ],
     comments: []
   }
 ];
@@ -324,25 +299,25 @@ const INITIAL_NOTIFICATIONS = [
   {
     id: 'n-1',
     type: 'tip',
-    title: 'Reader Tip Received (+$12.00)',
-    detail: 'Maya Lin-Kerr tipped on "Why Calm Distributed Systems Outlast Heroic Oncall Culture".',
-    time: '9m ago',
+    title: '收到读者打赏（+¥36.00）',
+    detail: '周婉宁打赏了你的长文《为什么克制的分布式系统比“救火式值班”更长久》。',
+    time: '9 分钟前',
     unread: true
   },
   {
     id: 'n-2',
     type: 'subscribe',
-    title: 'New Annual Subscriber',
-    detail: 'Kenji Takahashi upgraded to Annual Patron tier.',
-    time: '1h ago',
+    title: '新增年度订阅会员',
+    detail: '高桥健二升级为年度支持者方案。',
+    time: '1 小时前',
     unread: true
   },
   {
     id: 'n-3',
     type: 'comment',
-    title: 'New Reply in Thread',
-    detail: 'Elena Rostova replied to your note on idempotency keys.',
-    time: '3h ago',
+    title: '评论区收到新回复',
+    detail: '林思远回复了你关于幂等键设计的评论。',
+    time: '3 小时前',
     unread: false
   }
 ];
@@ -351,34 +326,37 @@ const INITIAL_LEDGER = [
   {
     id: 'tx-9001',
     type: 'SUBSCRIPTION',
-    counterparty: 'Elena Rostova (Monthly)',
-    amount: -9.0,
-    status: 'SETTLED',
+    counterparty: '林思远（包月订阅）',
+    amount: -28.0,
+    status: '已结算',
     timestamp: '2026-12-02 19:14',
     idempotencyKey: 'idem_sub_9001'
   },
   {
     id: 'tx-9002',
     type: 'TIP',
-    counterparty: 'Kenji Takahashi',
-    amount: -5.0,
-    status: 'SETTLED',
+    counterparty: '高桥健二（创作者打赏）',
+    amount: -15.0,
+    status: '已结算',
     timestamp: '2026-12-02 21:08',
     idempotencyKey: 'idem_tip_9002'
   },
   {
     id: 'tx-9003',
     type: 'CREATOR_PAYOUT_CREDIT',
-    counterparty: 'FOLIO // STREAM Ledger Settlement',
-    amount: 148.5,
-    status: 'AVAILABLE',
+    counterparty: 'FOLIO // STREAM 账本结算入账',
+    amount: 468.0,
+    status: '可提现',
     timestamp: '2026-12-03 00:00',
     idempotencyKey: 'idem_settle_9003'
   }
 ];
 
+// 估算阅读/观看时长
 function estimateReadingTime(post) {
-  if (post.type === 'video') return `${Math.max(1, Math.round((post.videoDurationSec || 40) / 60))}m watch`;
+  if (post.type === 'video') {
+    return `约 ${Math.max(1, Math.round((post.videoDurationSec || 40) / 60))} 分钟观看`;
+  }
   const text = [
     post.title,
     post.subtitle,
@@ -389,28 +367,28 @@ function estimateReadingTime(post) {
   ]
     .filter(Boolean)
     .join(' ');
-  const words = text.trim().split(/\s+/).filter(Boolean).length;
-  const mins = Math.max(1, Math.ceil(words / 160));
-  return `${mins} min read`;
+  const charCount = text.replace(/\s+/g, '').length;
+  const mins = Math.max(1, Math.ceil(charCount / 420));
+  return `约 ${mins} 分钟阅读`;
 }
 
-// --- MAIN APPLICATION ---
+// --- 主应用组件 ---
 
 export default function App() {
-  // Theme: Editorial warm light ('light') vs Immersive dark ('dark')
+  // 主题模式：浅色纸感编辑模式（'light'）与深色沉浸模式（'dark'）
   const [theme, setTheme] = useState('light');
   const isDark = theme === 'dark';
 
-  // Navigation & Feed Tabs
+  // 顶部/侧边主视图与信息流标签
   const [activeNav, setActiveNav] = useState('feed'); // 'feed' | 'studio' | 'notifications' | 'wallet'
   const [feedTab, setFeedTab] = useState('for-you'); // 'for-you' | 'following' | 'longform' | 'video'
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState(null);
 
-  // Loading Skeleton state on tab/filter switch
+  // 切换标签/话题时的骨架屏过渡状态
   const [isLoadingFeed, setIsLoadingFeed] = useState(false);
 
-  // Core Domain State
+  // 核心业务状态
   const [posts, setPosts] = useState(INITIAL_POSTS);
   const [likedIds, setLikedIds] = useState(() => new Set(['p-102']));
   const [bookmarkedIds, setBookmarkedIds] = useState(() => new Set(['p-101']));
@@ -419,48 +397,48 @@ export default function App() {
   const [subscribedCreatorIds, setSubscribedCreatorIds] = useState(() => new Set(['c-1']));
   const [unlockedPostIds, setUnlockedPostIds] = useState(() => new Set());
 
-  // Reader & Comment Drawer State
+  // 长文阅读器与评论抽屉状态
   const [activeReaderPostId, setActiveReaderPostId] = useState(null);
   const [paywallPreviewMode, setPaywallPreviewMode] = useState(false);
   const [commentDrawerPostId, setCommentDrawerPostId] = useState(null);
   const [commentDraft, setCommentDraft] = useState('');
 
-  // Micro-post Composer State
+  // 短文动态发布器状态
   const [microText, setMicroText] = useState('');
-  const [microTags, setMicroTags] = useState('craft, essays');
+  const [microTags, setMicroTags] = useState('产品打磨, 随笔');
 
-  // Longform Editor State (Tiptap-like rich block editor)
-  const [editorTitle, setEditorTitle] = useState('Designing High-Signal Feeds Without Algorithmic Drift');
-  const [editorSubtitle, setEditorSubtitle] = useState('Ranking by epistemic value, chronological clarity, and creator-reader alignment.');
+  // 长文编辑器状态（支持 ## 生成目录锚点与实时预览）
+  const [editorTitle, setEditorTitle] = useState('如何构建高信噪比且不失控的信息流');
+  const [editorSubtitle, setEditorSubtitle] = useState('结合明确话题订阅、时间衰减与创作者-读者长期契约的排序思路。');
   const [editorBody, setEditorBody] = useState(
-    '## 1. Chronological Anchor + Topic Affinity\nReaders appreciate knowing why a piece appeared in their stream. Pairing explicit topic subscriptions with transparent recency avoids black-box whiplash.\n\n## 2. Respecting Reading Depth\nA 12-minute essay demands a different cognitive posture than a 30-second video clip. Giving each format dedicated pacing and typographic care raises completion rates.'
+    '## 一、清晰的时间锚点与话题归因\n读者喜欢知道某篇内容为何出现在眼前。将显式关注的话题与透明的时间新近度结合，能减少黑盒推荐带来的跳戏感。\n\n## 二、尊重不同载体的注意力节奏\n一篇 10 分钟的深度长文与一段 30 秒的视频切片需要的专注度不同。为不同形态提供专属排版与交互，能显著提升完读与完播质量。'
   );
-  const [editorQuote, setEditorQuote] = useState('“Good tools get out of the way of clear thinking.”');
+  const [editorQuote, setEditorQuote] = useState('“好的工具应当退居幕后，让清晰的思考自然发生。”');
   const [editorCode, setEditorCode] = useState(`export function rankFeedItem(item: FeedItem, nowMs: number) {\n  const ageHours = Math.max(0.25, (nowMs - item.createdAtMs) / 36e5);\n  return (item.bookmarks * 2.2 + item.likes) / Math.pow(ageHours + 1.5, 1.15);\n}`);
   const [editorPaywalled, setEditorPaywalled] = useState(true);
   const [editorPreviewToggle, setEditorPreviewToggle] = useState(false);
-  const [saveStatus, setSaveStatus] = useState('Saved · Draft synced'); // 'Saving...' | 'Saved · Draft synced'
+  const [saveStatus, setSaveStatus] = useState('已保存 · 草稿已同步');
 
-  // Video Stream Interactive State
+  // 视频流交互状态
   const [activeVideoId, setActiveVideoId] = useState('p-102');
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
-  const [videoProgress, setVideoProgress] = useState(28); // 0 - 100%
+  const [videoProgress, setVideoProgress] = useState(28);
   const [videoAspect, setVideoAspect] = useState('vertical'); // 'vertical' | 'horizontal'
   const [isFullscreenVideo, setIsFullscreenVideo] = useState(false);
 
-  // Notifications & Monetization / Ledger Modal State
+  // 通知中心、钱包账本与变现弹窗状态
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
-  const [walletBalance, setWalletBalance] = useState(134.5); // User spending/creator ledger balance ($)
-  const [creatorEarnings, setCreatorEarnings] = useState(148.5);
+  const [walletBalance, setWalletBalance] = useState(420.0);
+  const [creatorEarnings, setCreatorEarnings] = useState(468.0);
   const [ledgerEntries, setLedgerEntries] = useState(INITIAL_LEDGER);
   const [monetizeModal, setMonetizeModal] = useState({
     open: false,
     mode: 'tip', // 'tip' | 'subscribe' | 'unlock'
     creatorId: 'c-1',
     postId: null,
-    amount: 5,
+    amount: 15,
     billingCycle: 'monthly' // 'monthly' | 'annual'
   });
   const [toastMessage, setToastMessage] = useState(null);
@@ -475,23 +453,23 @@ export default function App() {
     return () => clearTimeout(t);
   }, [toastMessage]);
 
-  // Simulate subtle skeleton loading when switching feed tabs or tag filter
+  // 切换信息流标签或话题时触发轻量骨架屏
   useEffect(() => {
     setIsLoadingFeed(true);
     const timer = setTimeout(() => setIsLoadingFeed(false), 220);
     return () => clearTimeout(timer);
   }, [feedTab, selectedTag]);
 
-  // Autosave indicator simulation for Longform Studio Editor
+  // 长文编辑器草稿自动保存提示
   useEffect(() => {
-    setSaveStatus('Saving draft...');
+    setSaveStatus('正在保存草稿...');
     const t = setTimeout(() => {
-      setSaveStatus('Saved · Autosaved just now');
+      setSaveStatus('已保存 · 刚刚自动同步');
     }, 650);
     return () => clearTimeout(t);
   }, [editorTitle, editorSubtitle, editorBody, editorQuote, editorCode, editorPaywalled]);
 
-  // Video playback timer simulation
+  // 视频进度推进逻辑
   const videoPosts = useMemo(() => posts.filter((p) => p.type === 'video'), [posts]);
   const currentVideoPost = useMemo(
     () => videoPosts.find((v) => v.id === activeVideoId) || videoPosts[0],
@@ -513,7 +491,7 @@ export default function App() {
     return () => clearInterval(timer);
   }, [isPlaying, playbackSpeed, currentVideoPost]);
 
-  // Keyboard shortcuts for video player when viewing video stream or fullscreen
+  // 视频流快捷键支持（空格播放/暂停、M 静音、左右键快退/快进）
   useEffect(() => {
     const onKeyDown = (e) => {
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
@@ -534,7 +512,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [feedTab, isFullscreenVideo]);
 
-  // Helpers
   const getCreator = useCallback(
     (authorId) => CREATORS.find((c) => c.id === authorId) || CREATORS[0],
     []
@@ -549,7 +526,7 @@ export default function App() {
     [subscribedCreatorIds, unlockedPostIds, paywallPreviewMode]
   );
 
-  // Optimistic Interactions
+  // 乐观更新：点赞、收藏、转发、关注
   const toggleLike = (postId) => {
     setLikedIds((prev) => {
       const next = new Set(prev);
@@ -572,7 +549,7 @@ export default function App() {
       setPosts((ps) =>
         ps.map((p) => (p.id === postId ? { ...p, bookmarks: p.bookmarks + (adding ? 1 : -1) } : p))
       );
-      showToast(adding ? 'Saved to reading & study library' : 'Removed from library');
+      showToast(adding ? '已加入阅读与灵感库' : '已取消收藏');
       return next;
     });
   };
@@ -586,7 +563,7 @@ export default function App() {
       setPosts((ps) =>
         ps.map((p) => (p.id === postId ? { ...p, reposts: p.reposts + (adding ? 1 : -1) } : p))
       );
-      showToast(adding ? 'Reposted to your followers' : 'Repost removed');
+      showToast(adding ? '已转发至关注者动态' : '已取消转发');
       return next;
     });
   };
@@ -598,19 +575,19 @@ export default function App() {
       const adding = !next.has(creatorId);
       if (adding) next.add(creatorId);
       else next.delete(creatorId);
-      showToast(adding ? `Following ${creator.name}` : `Unfollowed ${creator.name}`);
+      showToast(adding ? `已关注 ${creator.name}` : `已取消关注 ${creator.name}`);
       return next;
     });
   };
 
-  // Publish Micro-post
+  // 发布短文动态
   const handlePublishMicro = (e) => {
     e.preventDefault();
     const trimmed = microText.trim();
     if (!trimmed) return;
     const parsedTags = microTags
-      .split(',')
-      .map((t) => t.trim().replace(/^#/, '').toLowerCase())
+      .split(/[,，]/)
+      .map((t) => t.trim().replace(/^#/, ''))
       .filter(Boolean);
 
     const newPost = {
@@ -620,8 +597,8 @@ export default function App() {
       title: '',
       subtitle: '',
       body: trimmed,
-      publishedAt: 'Just now',
-      tags: parsedTags.length ? parsedTags : ['notes'],
+      publishedAt: '刚刚',
+      tags: parsedTags.length ? parsedTags : ['随笔'],
       likes: 1,
       bookmarks: 0,
       reposts: 0,
@@ -631,15 +608,15 @@ export default function App() {
     };
     setPosts((prev) => [newPost, ...prev]);
     setMicroText('');
-    showToast('Short note published to stream');
+    showToast('短文动态已发布至信息流');
   };
 
-  // Publish Longform Essay from Studio Editor
+  // 发布长文专栏
   const handlePublishLongform = () => {
     if (!editorTitle.trim() || !editorBody.trim()) return;
     const lines = editorBody.split('\n').filter((l) => l.trim());
     const sections = [];
-    let current = { id: 'sec-new-1', heading: 'Overview', body: '' };
+    let current = { id: 'sec-new-1', heading: '导言', body: '' };
 
     for (const line of lines) {
       if (line.startsWith('## ')) {
@@ -660,16 +637,16 @@ export default function App() {
       type: 'longform',
       authorId: 'c-1',
       title: editorTitle.trim(),
-      subtitle: editorSubtitle.trim() || 'Deep-dive editorial essay.',
+      subtitle: editorSubtitle.trim() || '深度专栏长文。',
       coverImage: 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1200&h=640&fit=crop&q=80',
-      publishedAt: 'Just now',
-      tags: ['essays', 'product', 'craft'],
+      publishedAt: '刚刚',
+      tags: ['专栏长文', '产品打磨', '系统架构'],
       likes: 1,
       bookmarks: 1,
       reposts: 0,
       isPaywalled: editorPaywalled,
-      unlockPrice: editorPaywalled ? 4 : 0,
-      previewExcerpt: sections[0]?.body || editorBody.slice(0, 180),
+      unlockPrice: editorPaywalled ? 12 : 0,
+      previewExcerpt: sections[0]?.body || editorBody.slice(0, 140),
       sections,
       codeSnippet: editorCode,
       quote: editorQuote,
@@ -680,18 +657,18 @@ export default function App() {
     setActiveNav('feed');
     setFeedTab('longform');
     setActiveReaderPostId(newEssay.id);
-    showToast('Longform essay published & indexed');
+    showToast('深度长文已发布并进入阅读器');
   };
 
-  // Add Comment to Post
+  // 发表评论
   const handleAddComment = (e) => {
     e.preventDefault();
     if (!commentDraft.trim() || !commentDrawerPostId) return;
     const newComment = {
       id: `cm-${Date.now()}`,
-      author: 'You (Elena Rostova)',
-      handle: '@elena.systems',
-      time: 'Just now',
+      author: '你（林思远）',
+      handle: '@lin.systems',
+      time: '刚刚',
       text: commentDraft.trim(),
       replies: []
     };
@@ -701,11 +678,11 @@ export default function App() {
       )
     );
     setCommentDraft('');
-    showToast('Comment posted');
+    showToast('评论已发布');
   };
 
-  // Monetization Execution (Tip, Subscribe, Unlock Post) with Optimistic Ledger Update
-  const openMonetizeModal = ({ mode, creatorId, postId = null, amount = 5 }) => {
+  // 打开变现弹窗（打赏 / 订阅 / 单篇解锁）
+  const openMonetizeModal = ({ mode, creatorId, postId = null, amount = 15 }) => {
     setMonetizeModal({
       open: true,
       mode,
@@ -716,41 +693,41 @@ export default function App() {
     });
   };
 
+  // 确认变现并写入不可篡改账本
   const handleConfirmMonetization = () => {
     const creator = getCreator(monetizeModal.creatorId);
     const targetPost = posts.find((p) => p.id === monetizeModal.postId);
 
-    let chargeAmount = Number(monetizeModal.amount) || 5;
+    let chargeAmount = Number(monetizeModal.amount) || 15;
     let entryType = 'TIP';
-    let label = `Tip to ${creator.name}`;
+    let label = `打赏创作者 ${creator.name}`;
 
     if (monetizeModal.mode === 'subscribe') {
       chargeAmount =
         monetizeModal.billingCycle === 'annual' ? creator.annualPrice : creator.monthlyPrice;
       entryType = 'SUBSCRIPTION';
-      label = `${creator.name} (${monetizeModal.billingCycle === 'annual' ? 'Annual' : 'Monthly'} Tier)`;
+      label = `${creator.name}（${monetizeModal.billingCycle === 'annual' ? '包年订阅' : '包月订阅'}）`;
     } else if (monetizeModal.mode === 'unlock') {
-      chargeAmount = targetPost?.unlockPrice || 3;
+      chargeAmount = targetPost?.unlockPrice || 9;
       entryType = 'UNLOCK_POST';
-      label = `Unlock Essay: "${targetPost?.title?.slice(0, 34) || 'Premium Post'}..."`;
+      label = `解锁长文：“${targetPost?.title?.slice(0, 22) || '付费长文'}...”`;
     }
 
     if (walletBalance < chargeAmount) {
-      showToast('Insufficient wallet balance — top up on the Ledger tab');
+      showToast('钱包余额不足，请前往“账本与变现”充值');
       return;
     }
 
-    // Optimistic balance & immutable ledger append
     setWalletBalance((b) => Number((b - chargeAmount).toFixed(2)));
-    setCreatorEarnings((e) => Number((e + chargeAmount * 0.9).toFixed(2))); // 90% creator split
+    setCreatorEarnings((e) => Number((e + chargeAmount * 0.9).toFixed(2)));
 
     const newLedgerRow = {
       id: `tx-${Math.floor(1000 + Math.random() * 9000)}`,
       type: entryType,
       counterparty: label,
       amount: -chargeAmount,
-      status: 'SETTLED',
-      timestamp: 'Just now',
+      status: '已结算',
+      timestamp: '刚刚',
       idempotencyKey: `idem_${Date.now().toString(36)}`
     };
 
@@ -759,21 +736,21 @@ export default function App() {
     if (monetizeModal.mode === 'subscribe') {
       setSubscribedCreatorIds((prev) => new Set(prev).add(creator.id));
       setFollowingIds((prev) => new Set(prev).add(creator.id));
-      showToast(`Subscribed to ${creator.name} · All subscriber essays unlocked`);
+      showToast(`已订阅 ${creator.name}，该创作者付费长文已全部解锁`);
     } else if (monetizeModal.mode === 'unlock' && targetPost) {
       setUnlockedPostIds((prev) => new Set(prev).add(targetPost.id));
-      showToast(`Unlocked "${targetPost.title}"`);
+      showToast(`已解锁《${targetPost.title}》`);
     } else {
-      showToast(`Sent $${chargeAmount.toFixed(2)} tip to ${creator.name} (90% to creator)`);
+      showToast(`已向 ${creator.name} 打赏 ¥${chargeAmount.toFixed(2)}（90% 归属创作者）`);
     }
 
     setNotifications((prev) => [
       {
         id: `n-${Date.now()}`,
         type: 'tip',
-        title: `Ledger Receipt · $${chargeAmount.toFixed(2)}`,
-        detail: `${label} · Idempotency verified`,
-        time: 'Just now',
+        title: `账本凭证 · ¥${chargeAmount.toFixed(2)}`,
+        detail: `${label} · 幂等校验通过`,
+        time: '刚刚',
         unread: true
       },
       ...prev
@@ -782,7 +759,7 @@ export default function App() {
     setMonetizeModal((m) => ({ ...m, open: false }));
   };
 
-  // Filtered Feed Posts
+  // 信息流过滤
   const filteredPosts = useMemo(() => {
     return posts.filter((post) => {
       if (feedTab === 'following' && !followingIds.has(post.authorId)) return false;
@@ -814,9 +791,9 @@ export default function App() {
     [notifications]
   );
 
-  const trendingTags = ['distributed-systems', 'cinematography', 'creator-economy', 'monetization', 'hardware'];
+  const trendingTags = ['分布式系统', '影像创作', '创作者经济', '商业变现', '工业设计'];
 
-  // Theme tokens
+  // 设计系统色彩变量
   const surfaceBg = isDark ? 'bg-[#0B0C0E] text-[#F3F4F6]' : 'bg-[#FAF8F5] text-[#141413]';
   const cardBg = isDark
     ? 'bg-[#13151A] border-[#232730]'
@@ -829,11 +806,11 @@ export default function App() {
   const accentText = isDark ? 'text-[#F59E0B]' : 'text-[#E04F26]';
   const borderClass = isDark ? 'border-[#232730]' : 'border-[#E7E3DC]';
 
-  // Editor live metrics
+  // 编辑器实时目录与阅读时长
   const editorSectionsPreview = useMemo(() => {
     const lines = editorBody.split('\n').filter((l) => l.trim());
     const list = [];
-    let cur = { id: 'p-sec-1', heading: 'Introduction', body: '' };
+    let cur = { id: 'p-sec-1', heading: '导言', body: '' };
     for (const line of lines) {
       if (line.startsWith('## ')) {
         if (cur.body.trim()) list.push(cur);
@@ -847,23 +824,22 @@ export default function App() {
   }, [editorBody]);
 
   const editorReadTime = useMemo(() => {
-    const words = `${editorTitle} ${editorSubtitle} ${editorBody} ${editorQuote}`
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean).length;
-    return `${Math.max(1, Math.ceil(words / 160))} min read`;
+    const charCount = `${editorTitle} ${editorSubtitle} ${editorBody} ${editorQuote}`
+      .replace(/\s+/g, '')
+      .length;
+    return `约 ${Math.max(1, Math.ceil(charCount / 420))} 分钟阅读`;
   }, [editorTitle, editorSubtitle, editorBody, editorQuote]);
 
   return (
     <div className={`min-h-screen transition-colors duration-200 ${surfaceBg} selection:bg-[#E04F26]/20`}>
-      {/* Top Sticky Header */}
+      {/* 顶部粘性导航栏 */}
       <header
         className={`sticky top-0 z-30 border-b backdrop-blur-md ${borderClass} ${
           isDark ? 'bg-[#0B0C0E]/85' : 'bg-[#FAF8F5]/88'
         }`}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-          {/* Brand Logo */}
+          {/* 品牌标识 */}
           <button
             onClick={() => {
               setActiveNav('feed');
@@ -886,25 +862,25 @@ export default function App() {
                 </span>
               </div>
               <p className={`hidden text-[11px] sm:block ${mutedText}`}>
-                Essays · Notes · Cinema · Patronage
+                深度长文 · 即时短文 · 视频流 · 创作者商业化
               </p>
             </div>
           </button>
 
-          {/* Global Search Input */}
+          {/* 全局搜索框 */}
           <div className="relative flex-1 max-w-md">
             <Search className={`pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 ${mutedText}`} />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search essays, creators, #tags, film studies..."
+              placeholder="搜索长文、创作者、#话题、影像随笔..."
               className={`w-full rounded-full border py-2 pl-9 pr-4 text-sm outline-none transition-colors ${borderClass} ${subtleBg} focus:border-[#E04F26]`}
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                aria-label="Clear search"
+                aria-label="清空搜索"
                 className={`absolute right-3 top-1/2 -translate-y-1/2 ${mutedText} hover:opacity-80`}
               >
                 <X className="h-3.5 w-3.5" />
@@ -912,19 +888,19 @@ export default function App() {
             )}
           </div>
 
-          {/* Right Header Controls */}
+          {/* 右侧操作区 */}
           <div className="flex items-center gap-2">
             <button
               onClick={() => setActiveNav('studio')}
               className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${accentBtn}`}
             >
               <PenTool className="h-3.5 w-3.5" />
-              Write Essay
+              写长文
             </button>
 
             <button
               onClick={() => setActiveNav(activeNav === 'notifications' ? 'feed' : 'notifications')}
-              aria-label="Notifications"
+              aria-label="通知中心"
               className={`relative flex h-9 w-9 items-center justify-center rounded-full border transition ${borderClass} ${cardBg}`}
             >
               <Bell className="h-4 w-4" />
@@ -937,9 +913,9 @@ export default function App() {
 
             <button
               onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-              aria-label="Toggle light or dark mode"
+              aria-label="切换浅色或深色模式"
               className={`flex h-9 w-9 items-center justify-center rounded-full border transition ${borderClass} ${cardBg}`}
-              title={isDark ? 'Switch to Editorial Light Mode' : 'Switch to Immersive Dark Mode'}
+              title={isDark ? '切换为浅色编辑模式' : '切换为深色沉浸模式'}
             >
               {isDark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -947,17 +923,17 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Responsive 3-Column Container */}
+      {/* 响应式三栏主容器 */}
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-6 pb-24 sm:px-6 lg:grid-cols-12 lg:pb-10">
-        {/* LEFT COLUMN: Navigation & Creator Studio Quick Actions (3 cols on lg) */}
+        {/* 左栏：主导航、钱包概览与付费墙预览开关（3 列） */}
         <aside className="hidden lg:col-span-3 lg:block">
           <div className="sticky top-24 space-y-4">
             <nav className={`rounded-2xl border p-2.5 ${cardBg}`}>
               {[
-                { id: 'feed', label: 'Explore & Stream', icon: Flame },
-                { id: 'studio', label: 'Essay Studio', icon: PenTool },
-                { id: 'notifications', label: 'Activity & Alerts', icon: Bell, badge: unreadCount },
-                { id: 'wallet', label: 'Ledger & Patronage', icon: Wallet }
+                { id: 'feed', label: '发现与信息流', icon: Flame },
+                { id: 'studio', label: '长文创作工作室', icon: PenTool },
+                { id: 'notifications', label: '互动与通知', icon: Bell, badge: unreadCount },
+                { id: 'wallet', label: '账本与变现中心', icon: Wallet }
               ].map((item) => {
                 const Icon = item.icon;
                 const active = activeNav === item.id;
@@ -987,45 +963,45 @@ export default function App() {
               })}
             </nav>
 
-            {/* Creator Balance & Patronage Card */}
+            {/* 读者钱包与创作者收益卡片 */}
             <div className={`rounded-2xl border p-4 ${cardBg}`}>
               <div className="flex items-center justify-between">
                 <span className={`text-xs font-semibold uppercase tracking-wider ${mutedText}`}>
-                  Reader Wallet
+                  读者钱包余额
                 </span>
                 <ShieldCheck className={`h-4 w-4 ${accentText}`} />
               </div>
               <div className="mt-2 flex items-baseline justify-between">
-                <span className="font-serif text-2xl font-bold">${walletBalance.toFixed(2)}</span>
+                <span className="font-serif text-2xl font-bold">¥{walletBalance.toFixed(2)}</span>
                 <span className={`text-xs ${mutedText}`}>
-                  {subscribedCreatorIds.size} active tier{subscribedCreatorIds.size === 1 ? '' : 's'}
+                  已订阅 {subscribedCreatorIds.size} 位创作者
                 </span>
               </div>
               <p className={`mt-1.5 text-xs ${mutedText}`}>
-                Creator earnings accrued: <strong className="font-semibold">${creatorEarnings.toFixed(2)}</strong> (90% split)
+                创作者净分成累计：<strong className="font-semibold">¥{creatorEarnings.toFixed(2)}</strong>（90% 分成）
               </p>
               <div className="mt-3.5 flex gap-2">
                 <button
                   onClick={() =>
-                    openMonetizeModal({ mode: 'tip', creatorId: 'c-1', amount: 10 })
+                    openMonetizeModal({ mode: 'tip', creatorId: 'c-1', amount: 15 })
                   }
                   className={`flex-1 rounded-xl py-2 text-xs font-semibold transition ${accentBtn}`}
                 >
-                  Send Patron Tip
+                  打赏创作者
                 </button>
                 <button
                   onClick={() => setActiveNav('wallet')}
                   className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${borderClass} ${subtleBg}`}
                 >
-                  Ledger
+                  看账本
                 </button>
               </div>
             </div>
 
-            {/* Mode & Preview Helper */}
+            {/* 付费墙试读视角切换 */}
             <div className={`rounded-2xl border p-4 text-xs ${cardBg}`}>
               <div className="flex items-center justify-between">
-                <span className="font-semibold">Paywall Reader Preview</span>
+                <span className="font-semibold">付费墙未解锁视角</span>
                 <button
                   onClick={() => setPaywallPreviewMode((v) => !v)}
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
@@ -1035,21 +1011,21 @@ export default function App() {
                   }`}
                 >
                   {paywallPreviewMode ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-                  {paywallPreviewMode ? 'Locked View' : 'Normal View'}
+                  {paywallPreviewMode ? '已开启拦截预览' : '正常阅读视角'}
                 </button>
               </div>
               <p className={`mt-2 leading-relaxed ${mutedText}`}>
-                Simulate a non-subscriber seeing gated sections on paywalled essays.
+                模拟未订阅读者看到付费长文试读与解锁引导的效果。
               </p>
             </div>
           </div>
         </aside>
 
-        {/* CENTER COLUMN: Multi-Mode Feed / Studio / Notifications / Wallet (6 cols on lg) */}
+        {/* 中栏：多模态信息流 / 长文工作室 / 通知 / 账本（6 列） */}
         <main className="lg:col-span-6 space-y-5">
           {activeNav === 'feed' && (
             <>
-              {/* Micro-Post Quick Composer */}
+              {/* 短文动态快速发布器 */}
               <form onSubmit={handlePublishMicro} className={`rounded-2xl border p-4 ${cardBg}`}>
                 <div className="flex items-start gap-3">
                   <img
@@ -1062,12 +1038,12 @@ export default function App() {
                       rows={2}
                       value={microText}
                       onChange={(e) => setMicroText(e.target.value)}
-                      placeholder="Share a sharp note, thesis fragment, or field observation..."
+                      placeholder="写下一条短文观点、架构灵感或观察笔记..."
                       className={`w-full resize-none rounded-xl border p-2.5 text-sm outline-none transition ${borderClass} ${subtleBg} focus:border-[#E04F26]`}
                     />
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 text-xs">
-                        <span className={mutedText}>Tags:</span>
+                        <span className={mutedText}>话题：</span>
                         <input
                           type="text"
                           value={microTags}
@@ -1081,7 +1057,7 @@ export default function App() {
                           onClick={() => setActiveNav('studio')}
                           className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${borderClass} ${mutedText} hover:opacity-80`}
                         >
-                          Longform Editor →
+                          长文编辑器 →
                         </button>
                         <button
                           type="submit"
@@ -1089,7 +1065,7 @@ export default function App() {
                           className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition disabled:opacity-40 ${accentBtn}`}
                         >
                           <Send className="h-3.5 w-3.5" />
-                          Post Note
+                          发布短文
                         </button>
                       </div>
                     </div>
@@ -1097,13 +1073,13 @@ export default function App() {
                 </div>
               </form>
 
-              {/* Feed Mode Tabs: For You / Following / Longform / Short Video */}
+              {/* 信息流维度切换标签 */}
               <div className={`flex items-center gap-1.5 overflow-x-auto rounded-2xl border p-1.5 ${cardBg}`}>
                 {[
-                  { id: 'for-you', label: 'For You', icon: Sparkles },
-                  { id: 'following', label: 'Following', icon: Users },
-                  { id: 'longform', label: 'Longform Essays', icon: BookOpen },
-                  { id: 'video', label: 'Video Stream', icon: Video }
+                  { id: 'for-you', label: '推荐流', icon: Sparkles },
+                  { id: 'following', label: '关注流', icon: Users },
+                  { id: 'longform', label: '深度长文', icon: BookOpen },
+                  { id: 'video', label: '视频流', icon: Video }
                 ].map((tab) => {
                   const Icon = tab.icon;
                   const active = feedTab === tab.id;
@@ -1122,22 +1098,22 @@ export default function App() {
                 })}
               </div>
 
-              {/* Active Tag Filter Pill */}
+              {/* 当前选中的话题筛选条 */}
               {selectedTag && (
-                <div className="flex items-center justify-between rounded-xl border px-3.5 py-2 text-xs font-medium ${borderClass} ${subtleBg}">
+                <div className={`flex items-center justify-between rounded-xl border px-3.5 py-2 text-xs font-medium ${borderClass} ${subtleBg}`}>
                   <span>
-                    Filtered by topic: <strong className={accentText}>#{selectedTag}</strong>
+                    当前筛选话题：<strong className={accentText}>#{selectedTag}</strong>
                   </span>
                   <button
                     onClick={() => setSelectedTag(null)}
                     className="inline-flex items-center gap-1 font-semibold underline"
                   >
-                    Clear <X className="h-3 w-3" />
+                    清除筛选 <X className="h-3 w-3" />
                   </button>
                 </div>
               )}
 
-              {/* Dedicated Immersive Video Stream Stage when Video Tab is Selected */}
+              {/* 视频流沉浸播放器舞台 */}
               {feedTab === 'video' && currentVideoPost && (
                 <section
                   className={`rounded-2xl border p-4 transition ${
@@ -1146,7 +1122,7 @@ export default function App() {
                       : `${cardBg}`
                   }`}
                 >
-                  {/* Video Selector Strip */}
+                  {/* 视频切换与画幅/全屏控制 */}
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 overflow-x-auto">
                       {videoPosts.map((vp) => {
@@ -1160,12 +1136,10 @@ export default function App() {
                               setIsPlaying(true);
                             }}
                             className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                              isCur
-                                ? accentBtn
-                                : `${subtleBg} ${mutedText}`
+                              isCur ? accentBtn : `${subtleBg} ${mutedText}`
                             }`}
                           >
-                            {getCreator(vp.authorId).name.split(' ')[0]} · {vp.videoDurationSec}s
+                            {getCreator(vp.authorId).name} · {vp.videoDurationSec}秒
                           </button>
                         );
                       })}
@@ -1177,15 +1151,15 @@ export default function App() {
                           setVideoAspect((a) => (a === 'vertical' ? 'horizontal' : 'vertical'))
                         }
                         className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium ${borderClass} ${subtleBg}`}
-                        title="Toggle Vertical 9:16 or Widescreen 16:9"
+                        title="切换 9:16 竖屏或 16:9 横屏"
                       >
                         {videoAspect === 'vertical' ? (
                           <>
-                            <Smartphone className="h-3.5 w-3.5" /> 9:16
+                            <Smartphone className="h-3.5 w-3.5" /> 9:16 竖屏
                           </>
                         ) : (
                           <>
-                            <Monitor className="h-3.5 w-3.5" /> 16:9
+                            <Monitor className="h-3.5 w-3.5" /> 16:9 横屏
                           </>
                         )}
                       </button>
@@ -1193,7 +1167,7 @@ export default function App() {
                       <button
                         onClick={() => setIsFullscreenVideo((f) => !f)}
                         className={`rounded-lg border p-1.5 ${borderClass} ${subtleBg}`}
-                        aria-label="Toggle fullscreen video"
+                        aria-label="切换全屏播放"
                       >
                         {isFullscreenVideo ? (
                           <Minimize2 className="h-3.5 w-3.5" />
@@ -1204,7 +1178,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Player Viewport */}
+                  {/* 播放器画面区 */}
                   <div
                     onClick={() => setIsPlaying((p) => !p)}
                     className={`relative mx-auto cursor-pointer overflow-hidden rounded-2xl bg-black ${
@@ -1225,7 +1199,6 @@ export default function App() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30" />
 
-                    {/* Center Play/Pause Feedback */}
                     {!isPlaying && (
                       <div className="absolute inset-0 flex items-center justify-center">
                         <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-sm">
@@ -1234,14 +1207,12 @@ export default function App() {
                       </div>
                     )}
 
-                    {/* Top Badge */}
                     <div className="absolute left-3 top-3 flex items-center gap-2">
                       <span className="rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
-                        {isPlaying ? 'PLAYING' : 'PAUSED'} · {playbackSpeed}x
+                        {isPlaying ? '播放中' : '已暂停'} · {playbackSpeed}x 倍速
                       </span>
                     </div>
 
-                    {/* Bottom Overlay Caption & Quick Actions */}
                     <div
                       onClick={(e) => e.stopPropagation()}
                       className="absolute inset-x-0 bottom-0 p-4 text-white space-y-2.5"
@@ -1268,12 +1239,12 @@ export default function App() {
                               mode: 'tip',
                               creatorId: currentVideoPost.authorId,
                               postId: currentVideoPost.id,
-                              amount: 5
+                              amount: 15
                             })
                           }
                           className="rounded-full bg-[#F59E0B] px-3 py-1 text-xs font-bold text-black hover:bg-[#FBBF24]"
                         >
-                          Tip $5
+                          打赏 ¥15
                         </button>
                       </div>
 
@@ -1286,7 +1257,6 @@ export default function App() {
                         </p>
                       </div>
 
-                      {/* Scrubbing Progress Bar */}
                       <div>
                         <input
                           type="range"
@@ -1295,20 +1265,20 @@ export default function App() {
                           step={0.5}
                           value={videoProgress}
                           onChange={(e) => setVideoProgress(Number(e.target.value))}
-                          aria-label="Scrub video timeline"
+                          aria-label="拖动视频进度条"
                           className="h-1.5 w-full cursor-pointer accent-[#F59E0B]"
                         />
                         <div className="mt-1 flex justify-between text-[11px] text-white/75">
                           <span>
-                            {Math.floor(((videoProgress / 100) * currentVideoPost.videoDurationSec))}s
+                            {Math.floor((videoProgress / 100) * currentVideoPost.videoDurationSec)} 秒
                           </span>
-                          <span>{currentVideoPost.videoDurationSec}s</span>
+                          <span>{currentVideoPost.videoDurationSec} 秒</span>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Player Transport Controls */}
+                  {/* 底部播放控制条 */}
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <button
@@ -1316,7 +1286,7 @@ export default function App() {
                         className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold ${accentBtn}`}
                       >
                         {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                        {isPlaying ? 'Pause' : 'Play'}
+                        {isPlaying ? '暂停' : '播放'}
                       </button>
 
                       <button
@@ -1324,7 +1294,7 @@ export default function App() {
                         className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-medium ${borderClass} ${subtleBg}`}
                       >
                         {isMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-                        {isMuted ? 'Muted' : 'Audio On'}
+                        {isMuted ? '已静音' : '音量开'}
                       </button>
 
                       <button
@@ -1332,11 +1302,10 @@ export default function App() {
                         className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-medium ${borderClass} ${subtleBg}`}
                       >
                         <MessageCircle className="h-3.5 w-3.5" />
-                        Comments ({currentVideoPost.comments?.length || 0})
+                        评论（{currentVideoPost.comments?.length || 0}）
                       </button>
                     </div>
 
-                    {/* Playback Speed Selector */}
                     <div className="flex items-center gap-1">
                       {[0.75, 1, 1.5, 2].map((spd) => (
                         <button
@@ -1354,7 +1323,7 @@ export default function App() {
                 </section>
               )}
 
-              {/* Feed Items or Skeleton States */}
+              {/* 信息流列表或骨架屏 */}
               {isLoadingFeed ? (
                 <div className="space-y-4">
                   {[1, 2, 3].map((n) => (
@@ -1373,9 +1342,9 @@ export default function App() {
                 </div>
               ) : filteredPosts.length === 0 ? (
                 <div className={`rounded-2xl border p-10 text-center ${cardBg}`}>
-                  <p className="font-serif text-lg font-semibold">No matching stories in this view</p>
+                  <p className="font-serif text-lg font-semibold">当前筛选条件下暂无匹配内容</p>
                   <p className={`mt-1 text-sm ${mutedText}`}>
-                    Try clearing your search or switching back to For You.
+                    试试清空搜索词或切换回“推荐流”。
                   </p>
                   <button
                     onClick={() => {
@@ -1385,7 +1354,7 @@ export default function App() {
                     }}
                     className={`mt-4 rounded-full px-4 py-2 text-xs font-semibold ${accentBtn}`}
                   >
-                    Reset Filters
+                    重置筛选条件
                   </button>
                 </div>
               ) : (
@@ -1403,7 +1372,7 @@ export default function App() {
                         key={post.id}
                         className={`rounded-2xl border p-5 transition ${cardBg}`}
                       >
-                        {/* Author Header */}
+                        {/* 作者与元信息 */}
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-center gap-3">
                             <img
@@ -1429,7 +1398,7 @@ export default function App() {
                                 {post.isPaywalled && (
                                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-500">
                                     {unlocked ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
-                                    {unlocked ? 'Unlocked' : `Subscriber / $${post.unlockPrice}`}
+                                    {unlocked ? '已解锁全文' : `会员 / ¥${post.unlockPrice} 解锁`}
                                   </span>
                                 )}
                               </div>
@@ -1444,11 +1413,11 @@ export default function App() {
                                 : `${borderClass} hover:border-[#E04F26]`
                             }`}
                           >
-                            {isFollowing ? 'Following' : 'Follow'}
+                            {isFollowing ? '已关注' : '关注'}
                           </button>
                         </div>
 
-                        {/* Content Body by Type */}
+                        {/* 长文内容 */}
                         {post.type === 'longform' && (
                           <div className="mt-4 space-y-3">
                             {post.coverImage && (
@@ -1485,13 +1454,13 @@ export default function App() {
                                         mode: 'unlock',
                                         creatorId: author.id,
                                         postId: post.id,
-                                        amount: post.unlockPrice || 3
+                                        amount: post.unlockPrice || 9
                                       })
                                     }
                                     className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ${accentBtn}`}
                                   >
                                     <Lock className="h-3.5 w-3.5" />
-                                    Unlock Essay (${post.unlockPrice || 3})
+                                    解锁全文（¥{post.unlockPrice || 9}）
                                   </button>
                                   <button
                                     onClick={() =>
@@ -1503,7 +1472,7 @@ export default function App() {
                                     }
                                     className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${borderClass} ${subtleBg}`}
                                   >
-                                    Subscribe (${author.monthlyPrice}/mo)
+                                    订阅专栏（¥{author.monthlyPrice}/月）
                                   </button>
                                 </div>
                               ) : (
@@ -1511,13 +1480,14 @@ export default function App() {
                                   onClick={() => setActiveReaderPostId(post.id)}
                                   className={`mt-2.5 inline-flex items-center gap-1 text-xs font-bold ${accentText}`}
                                 >
-                                  Read Full Essay with TOC & Code <ChevronRight className="h-3.5 w-3.5" />
+                                  打开完整阅读器（含目录与代码） <ChevronRight className="h-3.5 w-3.5" />
                                 </button>
                               )}
                             </div>
                           </div>
                         )}
 
+                        {/* 视频卡片 */}
                         {post.type === 'video' && (
                           <div className="mt-4 space-y-2.5">
                             <h3 className="font-serif text-lg font-bold">{post.title}</h3>
@@ -1541,12 +1511,13 @@ export default function App() {
                                 </span>
                               </div>
                               <span className="absolute bottom-3 right-3 rounded-md bg-black/75 px-2 py-0.5 text-xs font-semibold text-white">
-                                {post.videoDurationSec}s Clip
+                                {post.videoDurationSec} 秒视频
                               </span>
                             </div>
                           </div>
                         )}
 
+                        {/* 短文动态 */}
                         {post.type === 'micro' && (
                           <div className="mt-3.5">
                             <p className="text-[15px] leading-relaxed whitespace-pre-line">
@@ -1555,7 +1526,7 @@ export default function App() {
                           </div>
                         )}
 
-                        {/* Topic Tags */}
+                        {/* 话题标签 */}
                         {post.tags?.length > 0 && (
                           <div className="mt-3.5 flex flex-wrap gap-1.5">
                             {post.tags.map((tag) => (
@@ -1570,7 +1541,7 @@ export default function App() {
                           </div>
                         )}
 
-                        {/* Optimistic Engagement Action Bar */}
+                        {/* 互动操作栏 */}
                         <div className={`mt-4 flex items-center justify-between border-t pt-3 text-xs ${borderClass}`}>
                           <div className="flex items-center gap-4">
                             <button
@@ -1609,18 +1580,18 @@ export default function App() {
                                   mode: 'tip',
                                   creatorId: author.id,
                                   postId: post.id,
-                                  amount: 5
+                                  amount: 15
                                 })
                               }
                               className={`inline-flex items-center gap-1 font-semibold transition ${accentText} hover:opacity-80`}
                             >
                               <DollarSign className="h-3.5 w-3.5" />
-                              Tip
+                              打赏
                             </button>
 
                             <button
                               onClick={() => toggleBookmark(post.id)}
-                              aria-label="Bookmark post"
+                              aria-label="收藏内容"
                               className={`transition ${
                                 isBookmarked ? accentText : mutedText
                               }`}
@@ -1629,8 +1600,8 @@ export default function App() {
                             </button>
 
                             <button
-                              onClick={() => showToast('Canonical link copied to clipboard')}
-                              aria-label="Share post"
+                              onClick={() => showToast('已复制文章链接')}
+                              aria-label="分享链接"
                               className={`transition ${mutedText} hover:opacity-80`}
                             >
                               <Share2 className="h-4 w-4" />
@@ -1645,14 +1616,14 @@ export default function App() {
             </>
           )}
 
-          {/* LONGFORM RICH ESSAY STUDIO & LIVE PREVIEW */}
+          {/* 长文创作工作室与实时预览 */}
           {activeNav === 'studio' && (
             <section className={`rounded-2xl border p-5 space-y-4 ${cardBg}`}>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3 ${borderClass}">
+              <div className={`flex flex-wrap items-center justify-between gap-2 border-b pb-3 ${borderClass}`}>
                 <div>
-                  <h2 className="font-serif text-xl font-bold">Longform Essay Studio</h2>
+                  <h2 className="font-serif text-xl font-bold">长文创作工作室</h2>
                   <p className={`text-xs ${mutedText}`}>
-                    Use <code className="font-mono">## Heading</code> for automatic TOC anchors · {editorReadTime}
+                    使用 <code className="font-mono">## 小节标题</code> 自动生成目录锚点 · {editorReadTime}
                   </p>
                 </div>
 
@@ -1666,14 +1637,14 @@ export default function App() {
                     onClick={() => setEditorPreviewToggle((p) => !p)}
                     className={`rounded-xl border px-3 py-1.5 text-xs font-semibold ${borderClass} ${subtleBg}`}
                   >
-                    {editorPreviewToggle ? 'Edit Blocks' : 'Live Preview'}
+                    {editorPreviewToggle ? '返回编辑' : '排版预览'}
                   </button>
                   <button
                     type="button"
                     onClick={handlePublishLongform}
                     className={`rounded-xl px-4 py-1.5 text-xs font-semibold ${accentBtn}`}
                   >
-                    Publish Essay
+                    发布长文
                   </button>
                 </div>
               </div>
@@ -1684,27 +1655,27 @@ export default function App() {
                     type="text"
                     value={editorTitle}
                     onChange={(e) => setEditorTitle(e.target.value)}
-                    placeholder="Essay Headline..."
+                    placeholder="输入长文标题..."
                     className={`w-full rounded-xl border px-3.5 py-2.5 font-serif text-lg font-bold outline-none ${borderClass} ${subtleBg}`}
                   />
                   <input
                     type="text"
                     value={editorSubtitle}
                     onChange={(e) => setEditorSubtitle(e.target.value)}
-                    placeholder="Subtitle or deck..."
+                    placeholder="输入副标题或导语摘要..."
                     className={`w-full rounded-xl border px-3.5 py-2 text-sm outline-none ${borderClass} ${subtleBg}`}
                   />
                   <textarea
                     rows={8}
                     value={editorBody}
                     onChange={(e) => setEditorBody(e.target.value)}
-                    placeholder="Write sections using ## Section Heading..."
+                    placeholder="使用 ## 小节标题 划分段落结构..."
                     className={`w-full rounded-xl border p-3.5 text-sm leading-relaxed outline-none ${borderClass} ${subtleBg}`}
                   />
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
                       <label className={`mb-1 flex items-center gap-1 text-xs font-semibold ${mutedText}`}>
-                        <Quote className="h-3.5 w-3.5" /> Pull Quote Block
+                        <Quote className="h-3.5 w-3.5" /> 金句引用卡片
                       </label>
                       <input
                         type="text"
@@ -1721,13 +1692,13 @@ export default function App() {
                           onChange={(e) => setEditorPaywalled(e.target.checked)}
                           className="h-4 w-4 accent-[#E04F26]"
                         />
-                        Gate full essay behind Subscriber / $4 Unlock
+                        开启付费墙（订阅会员或 ¥12 单篇解锁）
                       </label>
                     </div>
                   </div>
                   <div>
                     <label className={`mb-1 flex items-center gap-1 text-xs font-semibold ${mutedText}`}>
-                      <Code2 className="h-3.5 w-3.5" /> Technical Snippet Block
+                      <Code2 className="h-3.5 w-3.5" /> 代码片段块
                     </label>
                     <textarea
                       rows={4}
@@ -1741,18 +1712,17 @@ export default function App() {
                 <div className="space-y-4 py-2">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     <span className={`rounded-full px-2.5 py-0.5 font-semibold ${subtleBg} ${accentText}`}>
-                      LIVE ESSAY PREVIEW
+                      实时长文预览
                     </span>
                     <span className={mutedText}>{editorReadTime}</span>
                   </div>
                   <h1 className="font-serif text-2xl font-bold leading-tight">{editorTitle}</h1>
                   <p className={`text-sm ${mutedText}`}>{editorSubtitle}</p>
 
-                  {/* Mini TOC */}
                   {editorSectionsPreview.length > 0 && (
                     <div className={`rounded-xl border p-3 ${borderClass} ${subtleBg}`}>
                       <p className="mb-1.5 flex items-center gap-1 text-xs font-bold uppercase tracking-wider">
-                        <ListTree className="h-3.5 w-3.5" /> Table of Contents
+                        <ListTree className="h-3.5 w-3.5" /> 文章目录
                       </p>
                       <ul className="space-y-1 text-xs">
                         {editorSectionsPreview.map((s) => (
@@ -1787,18 +1757,18 @@ export default function App() {
             </section>
           )}
 
-          {/* NOTIFICATIONS CENTER */}
+          {/* 通知与互动中心 */}
           {activeNav === 'notifications' && (
             <section className={`rounded-2xl border p-5 space-y-4 ${cardBg}`}>
               <div className="flex items-center justify-between">
-                <h2 className="font-serif text-xl font-bold">Notifications & Activity</h2>
+                <h2 className="font-serif text-xl font-bold">通知与互动动态</h2>
                 <button
                   onClick={() =>
                     setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
                   }
                   className={`text-xs font-semibold ${accentText}`}
                 >
-                  Mark all read
+                  全部标记已读
                 </button>
               </div>
               <div className="divide-y divide-black/10 dark:divide-white/10">
@@ -1818,58 +1788,58 @@ export default function App() {
             </section>
           )}
 
-          {/* CREATOR MONETIZATION & IMMUTABLE LEDGER VIEW */}
+          {/* 账本与创作者商业化结算中心 */}
           {activeNav === 'wallet' && (
             <section className={`rounded-2xl border p-5 space-y-5 ${cardBg}`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-serif text-xl font-bold">Monetization & Ledger</h2>
+                  <h2 className="font-serif text-xl font-bold">账本与变现中心</h2>
                   <p className={`text-xs ${mutedText}`}>
-                    Append-only transaction log with idempotency keys and 90/10 creator revenue split.
+                    只追加不可篡改流水账本 · 支持幂等键校验与 90% 创作者净分成。
                   </p>
                 </div>
                 <button
                   onClick={() => {
-                    setWalletBalance((b) => Number((b + 50).toFixed(2)));
+                    setWalletBalance((b) => Number((b + 100).toFixed(2)));
                     setLedgerEntries((prev) => [
                       {
                         id: `tx-${Math.floor(1000 + Math.random() * 9000)}`,
                         type: 'TOP_UP',
-                        counterparty: 'Patron Wallet Top-Up',
-                        amount: 50.0,
-                        status: 'SETTLED',
-                        timestamp: 'Just now',
+                        counterparty: '读者钱包充值',
+                        amount: 100.0,
+                        status: '已结算',
+                        timestamp: '刚刚',
                         idempotencyKey: `idem_topup_${Date.now().toString(36)}`
                       },
                       ...prev
                     ]);
-                    showToast('Added $50.00 to reader wallet');
+                    showToast('已向读者钱包充值 ¥100.00');
                   }}
                   className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold ${accentBtn}`}
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  Top Up +$50
+                  充值 +¥100
                 </button>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className={`rounded-xl border p-3.5 ${borderClass} ${subtleBg}`}>
-                  <p className={`text-xs ${mutedText}`}>Available Balance</p>
-                  <p className="mt-1 font-serif text-2xl font-bold">${walletBalance.toFixed(2)}</p>
+                  <p className={`text-xs ${mutedText}`}>可用钱包余额</p>
+                  <p className="mt-1 font-serif text-2xl font-bold">¥{walletBalance.toFixed(2)}</p>
                 </div>
                 <div className={`rounded-xl border p-3.5 ${borderClass} ${subtleBg}`}>
-                  <p className={`text-xs ${mutedText}`}>Creator Net Accrued</p>
-                  <p className="mt-1 font-serif text-2xl font-bold">${creatorEarnings.toFixed(2)}</p>
+                  <p className={`text-xs ${mutedText}`}>创作者净收益累计</p>
+                  <p className="mt-1 font-serif text-2xl font-bold">¥{creatorEarnings.toFixed(2)}</p>
                 </div>
                 <div className={`rounded-xl border p-3.5 ${borderClass} ${subtleBg}`}>
-                  <p className={`text-xs ${mutedText}`}>Active Subscriptions</p>
+                  <p className={`text-xs ${mutedText}`}>生效订阅数</p>
                   <p className="mt-1 font-serif text-2xl font-bold">{subscribedCreatorIds.size}</p>
                 </div>
               </div>
 
               <div className="space-y-2">
                 <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider">
-                  <History className="h-3.5 w-3.5" /> Ledger Entries
+                  <History className="h-3.5 w-3.5" /> 账本流水明细
                 </h3>
                 <div className="divide-y divide-black/10 dark:divide-white/10">
                   {ledgerEntries.map((row) => (
@@ -1889,7 +1859,7 @@ export default function App() {
                             row.amount >= 0 ? 'text-emerald-500' : ''
                           }`}
                         >
-                          {row.amount >= 0 ? `+$${row.amount.toFixed(2)}` : `-$${Math.abs(row.amount).toFixed(2)}`}
+                          {row.amount >= 0 ? `+¥${row.amount.toFixed(2)}` : `-¥${Math.abs(row.amount).toFixed(2)}`}
                         </p>
                         <span className={`text-[10px] font-semibold uppercase ${mutedText}`}>
                           {row.status}
@@ -1903,14 +1873,13 @@ export default function App() {
           )}
         </main>
 
-        {/* RIGHT COLUMN: Discovery, Trending Topics & Featured Creators (3 cols on lg) */}
+        {/* 右栏：精选话题与推荐创作者（3 列） */}
         <aside className="hidden lg:col-span-3 lg:block">
           <div className="sticky top-24 space-y-4">
-            {/* Trending Topics */}
             <div className={`rounded-2xl border p-4 ${cardBg}`}>
               <div className="flex items-center gap-2">
                 <TrendingUp className={`h-4 w-4 ${accentText}`} />
-                <h3 className="text-xs font-bold uppercase tracking-wider">Curated Topics</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wider">精选话题</h3>
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {trendingTags.map((tag) => {
@@ -1930,17 +1899,19 @@ export default function App() {
               </div>
             </div>
 
-            {/* Featured Creators & Subscriptions */}
             <div className={`rounded-2xl border p-4 space-y-3.5 ${cardBg}`}>
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wider">Featured Creators</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wider">推荐专栏创作者</h3>
                 <Award className={`h-4 w-4 ${accentText}`} />
               </div>
 
               {CREATORS.map((creator) => {
                 const isSub = subscribedCreatorIds.has(creator.id);
                 return (
-                  <div key={creator.id} className="space-y-2 border-b pb-3 last:border-b-0 last:pb-0 border-black/10 dark:border-white/10">
+                  <div
+                    key={creator.id}
+                    className="space-y-2 border-b pb-3 last:border-b-0 last:pb-0 border-black/10 dark:border-white/10"
+                  >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <img
@@ -1951,7 +1922,7 @@ export default function App() {
                         <div className="min-w-0">
                           <p className="truncate text-xs font-bold">{creator.name}</p>
                           <p className={`truncate text-[11px] ${mutedText}`}>
-                            {creator.subscribers} readers · ${creator.monthlyPrice}/mo
+                            {creator.subscribers} 读者 · ¥{creator.monthlyPrice}/月
                           </p>
                         </div>
                       </div>
@@ -1963,12 +1934,10 @@ export default function App() {
                           })
                         }
                         className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                          isSub
-                            ? 'bg-emerald-500/15 text-emerald-500'
-                            : accentBtn
+                          isSub ? 'bg-emerald-500/15 text-emerald-500' : accentBtn
                         }`}
                       >
-                        {isSub ? 'Subscribed' : 'Subscribe'}
+                        {isSub ? '已订阅' : '订阅'}
                       </button>
                     </div>
                   </div>
@@ -1979,17 +1948,17 @@ export default function App() {
         </aside>
       </div>
 
-      {/* MOBILE BOTTOM NAVIGATION BAR */}
+      {/* 移动端底部导航栏 */}
       <nav
         className={`fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t py-2 backdrop-blur-md lg:hidden ${borderClass} ${
           isDark ? 'bg-[#0B0C0E]/92' : 'bg-[#FAF8F5]/95'
         }`}
       >
         {[
-          { id: 'feed', label: 'Feed', icon: Home, onClick: () => { setActiveNav('feed'); setFeedTab('for-you'); } },
-          { id: 'video', label: 'Video', icon: Video, onClick: () => { setActiveNav('feed'); setFeedTab('video'); } },
-          { id: 'studio', label: 'Write', icon: PenTool, onClick: () => setActiveNav('studio') },
-          { id: 'wallet', label: 'Ledger', icon: Wallet, onClick: () => setActiveNav('wallet') }
+          { id: 'feed', label: '信息流', icon: Home, onClick: () => { setActiveNav('feed'); setFeedTab('for-you'); } },
+          { id: 'video', label: '视频流', icon: Video, onClick: () => { setActiveNav('feed'); setFeedTab('video'); } },
+          { id: 'studio', label: '写长文', icon: PenTool, onClick: () => setActiveNav('studio') },
+          { id: 'wallet', label: '账本', icon: Wallet, onClick: () => setActiveNav('wallet') }
         ].map((item) => {
           const Icon = item.icon;
           const active =
@@ -2011,13 +1980,13 @@ export default function App() {
         })}
       </nav>
 
-      {/* FULL LONGFORM ESSAY READER MODAL WITH TOC ANCHORS */}
+      {/* 长文完整阅读器弹窗（含目录锚点跳转） */}
       {activeReaderPost && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
           <div
             className={`max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border p-6 sm:p-8 ${cardBg}`}
           >
-            <div className="flex items-center justify-between gap-2 border-b pb-4 ${borderClass}">
+            <div className={`flex items-center justify-between gap-2 border-b pb-4 ${borderClass}`}>
               <div className="flex items-center gap-2 text-xs">
                 <span className={`font-semibold ${accentText}`}>
                   {estimateReadingTime(activeReaderPost)}
@@ -2027,7 +1996,7 @@ export default function App() {
               </div>
               <button
                 onClick={() => setActiveReaderPostId(null)}
-                aria-label="Close essay reader"
+                aria-label="关闭阅读器"
                 className={`rounded-full border p-1.5 ${borderClass} ${subtleBg}`}
               >
                 <X className="h-4 w-4" />
@@ -2042,11 +2011,10 @@ export default function App() {
                 {activeReaderPost.subtitle}
               </p>
 
-              {/* Table of Contents */}
               {activeReaderPost.sections?.length > 0 && (
                 <div className={`rounded-xl border p-4 ${borderClass} ${subtleBg}`}>
                   <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider">
-                    <ListTree className="h-3.5 w-3.5" /> Table of Contents
+                    <ListTree className="h-3.5 w-3.5" /> 文章目录
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {activeReaderPost.sections.map((sec) => (
@@ -2065,7 +2033,7 @@ export default function App() {
               {!isPostUnlocked(activeReaderPost) ? (
                 <div className={`rounded-2xl border p-6 text-center space-y-3 ${borderClass} ${subtleBg}`}>
                   <Lock className={`mx-auto h-6 w-6 ${accentText}`} />
-                  <h3 className="font-serif text-lg font-bold">This essay is subscriber-gated</h3>
+                  <h3 className="font-serif text-lg font-bold">该长文已开启付费阅读保护</h3>
                   <p className={`mx-auto max-w-md text-xs leading-relaxed ${mutedText}`}>
                     {activeReaderPost.previewExcerpt}
                   </p>
@@ -2076,12 +2044,12 @@ export default function App() {
                           mode: 'unlock',
                           creatorId: activeReaderPost.authorId,
                           postId: activeReaderPost.id,
-                          amount: activeReaderPost.unlockPrice || 3
+                          amount: activeReaderPost.unlockPrice || 9
                         })
                       }
                       className={`rounded-xl px-4 py-2 text-xs font-semibold ${accentBtn}`}
                     >
-                      Unlock for ${activeReaderPost.unlockPrice || 3}
+                      单篇解锁（¥{activeReaderPost.unlockPrice || 9}）
                     </button>
                     <button
                       onClick={() =>
@@ -2093,7 +2061,7 @@ export default function App() {
                       }
                       className={`rounded-xl border px-4 py-2 text-xs font-semibold ${borderClass} ${cardBg}`}
                     >
-                      Subscribe to Author
+                      订阅作者专栏
                     </button>
                   </div>
                 </div>
@@ -2132,20 +2100,20 @@ export default function App() {
         </div>
       )}
 
-      {/* COMMENT DRAWER FOR POSTS & LIVE VIDEO */}
+      {/* 评论讨论抽屉 */}
       {commentDrawerPost && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-xs">
           <div className={`flex h-full w-full max-w-md flex-col border-l p-5 ${borderClass} ${cardBg}`}>
-            <div className="flex items-center justify-between border-b pb-3 ${borderClass}">
+            <div className={`flex items-center justify-between border-b pb-3 ${borderClass}`}>
               <div>
-                <h3 className="font-serif text-base font-bold">Discussion Thread</h3>
+                <h3 className="font-serif text-base font-bold">讨论区</h3>
                 <p className={`text-xs truncate max-w-[260px] ${mutedText}`}>
                   {commentDrawerPost.title || commentDrawerPost.body}
                 </p>
               </div>
               <button
                 onClick={() => setCommentDrawerPostId(null)}
-                aria-label="Close comments"
+                aria-label="关闭评论抽屉"
                 className={`rounded-full border p-1.5 ${borderClass} ${subtleBg}`}
               >
                 <X className="h-4 w-4" />
@@ -2155,7 +2123,7 @@ export default function App() {
             <div className="flex-1 space-y-4 overflow-y-auto py-4">
               {(commentDrawerPost.comments || []).length === 0 ? (
                 <p className={`text-center text-xs py-10 ${mutedText}`}>
-                  No comments yet. Start the conversation below.
+                  还没有评论，欢迎发表第一条观点。
                 </p>
               ) : (
                 commentDrawerPost.comments.map((cm) => (
@@ -2184,12 +2152,12 @@ export default function App() {
               )}
             </div>
 
-            <form onSubmit={handleAddComment} className="flex gap-2 border-t pt-3 ${borderClass}">
+            <form onSubmit={handleAddComment} className={`flex gap-2 border-t pt-3 ${borderClass}`}>
               <input
                 type="text"
                 value={commentDraft}
                 onChange={(e) => setCommentDraft(e.target.value)}
-                placeholder="Write a thoughtful reply..."
+                placeholder="输入你的评论或补充..."
                 className={`flex-1 rounded-xl border px-3 py-2 text-xs outline-none ${borderClass} ${subtleBg}`}
               />
               <button
@@ -2197,14 +2165,14 @@ export default function App() {
                 disabled={!commentDraft.trim()}
                 className={`rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-40 ${accentBtn}`}
               >
-                Reply
+                发送
               </button>
             </form>
           </div>
         </div>
       )}
 
-      {/* CREATOR MONETIZATION MODAL (SUBSCRIBE / UNLOCK / TIP) */}
+      {/* 创作者商业化弹窗（打赏 / 订阅 / 单篇解锁） */}
       {monetizeModal.open && (() => {
         const creator = getCreator(monetizeModal.creatorId);
         const targetPost = posts.find((p) => p.id === monetizeModal.postId);
@@ -2214,8 +2182,8 @@ export default function App() {
               ? creator.annualPrice
               : creator.monthlyPrice
             : monetizeModal.mode === 'unlock'
-              ? targetPost?.unlockPrice || 3
-              : Number(monetizeModal.amount) || 5;
+              ? targetPost?.unlockPrice || 9
+              : Number(monetizeModal.amount) || 15;
 
         return (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
@@ -2229,9 +2197,9 @@ export default function App() {
                   />
                   <div>
                     <h3 className="font-serif text-base font-bold">
-                      {monetizeModal.mode === 'subscribe' && `Subscribe to ${creator.name}`}
-                      {monetizeModal.mode === 'unlock' && `Unlock Full Essay`}
-                      {monetizeModal.mode === 'tip' && `Tip ${creator.name}`}
+                      {monetizeModal.mode === 'subscribe' && `订阅 ${creator.name}`}
+                      {monetizeModal.mode === 'unlock' && '解锁深度长文'}
+                      {monetizeModal.mode === 'tip' && `打赏 ${creator.name}`}
                     </h3>
                     <p className={`text-xs ${mutedText}`}>{creator.handle}</p>
                   </div>
@@ -2256,8 +2224,8 @@ export default function App() {
                           : borderClass
                       }`}
                     >
-                      <p className="font-bold">Monthly</p>
-                      <p className={`mt-0.5 ${mutedText}`}>${creator.monthlyPrice} / month</p>
+                      <p className="font-bold">包月订阅</p>
+                      <p className={`mt-0.5 ${mutedText}`}>¥{creator.monthlyPrice} / 月</p>
                     </button>
                     <button
                       type="button"
@@ -2268,8 +2236,8 @@ export default function App() {
                           : borderClass
                       }`}
                     >
-                      <p className="font-bold">Annual (Save ~20%)</p>
-                      <p className={`mt-0.5 ${mutedText}`}>${creator.annualPrice} / year</p>
+                      <p className="font-bold">包年订阅（更优惠）</p>
+                      <p className={`mt-0.5 ${mutedText}`}>¥{creator.annualPrice} / 年</p>
                     </button>
                   </div>
                   <ul className={`space-y-1.5 rounded-xl p-3 text-xs ${subtleBg}`}>
@@ -2286,10 +2254,10 @@ export default function App() {
               {monetizeModal.mode === 'tip' && (
                 <div className="space-y-2.5">
                   <label className={`block text-xs font-semibold ${mutedText}`}>
-                    Select Patronage Amount
+                    选择打赏金额
                   </label>
                   <div className="grid grid-cols-4 gap-2">
-                    {[3, 5, 10, 25].map((amt) => (
+                    {[6, 15, 36, 88].map((amt) => (
                       <button
                         key={amt}
                         type="button"
@@ -2298,7 +2266,7 @@ export default function App() {
                           Number(monetizeModal.amount) === amt ? accentBtn : `${borderClass} ${subtleBg}`
                         }`}
                       >
-                        ${amt}
+                        ¥{amt}
                       </button>
                     ))}
                   </div>
@@ -2309,28 +2277,28 @@ export default function App() {
                 <div className={`rounded-xl border p-3 text-xs ${borderClass} ${subtleBg}`}>
                   <p className="font-bold">{targetPost.title}</p>
                   <p className={`mt-1 ${mutedText}`}>
-                    One-time reader unlock grants permanent access to full text, TOC, and code blocks.
+                    单篇解锁后可永久阅读全文、章节目录与代码示例。
                   </p>
                 </div>
               )}
 
               <div className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs ${borderClass} ${subtleBg}`}>
-                <span className={mutedText}>Wallet balance: ${walletBalance.toFixed(2)}</span>
-                <span className="font-mono text-sm font-bold">Total: ${finalPrice.toFixed(2)}</span>
+                <span className={mutedText}>当前钱包余额：¥{walletBalance.toFixed(2)}</span>
+                <span className="font-mono text-sm font-bold">应付：¥{finalPrice.toFixed(2)}</span>
               </div>
 
               <button
                 onClick={handleConfirmMonetization}
                 className={`w-full rounded-xl py-2.5 text-xs font-bold transition ${accentBtn}`}
               >
-                Confirm & Record in Ledger (${finalPrice.toFixed(2)})
+                确认支付并写入账本（¥{finalPrice.toFixed(2)}）
               </button>
             </div>
           </div>
         );
       })()}
 
-      {/* FLOATING TOAST FEEDBACK */}
+      {/* 轻量浮动提示条 */}
       {toastMessage && (
         <div
           className={`fixed bottom-20 right-4 z-50 flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold shadow-lg lg:bottom-6 ${borderClass} ${
